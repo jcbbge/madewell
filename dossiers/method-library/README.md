@@ -4,10 +4,14 @@
 
 Josh approved the baseline analysis and requested that the analysis, assessments and cloud-agent assignment live in this repository. This directory preserves the complete analysis—not just its chat summary—and makes the next work assignable without reconstructing the conversation.
 
+**Current source collection:** [PROMPT-COLLECTION.md](PROMPT-COLLECTION.md) inventories existing phase/effort material against the later MadeWell and agent-core revisions it names, including recovered Landing Light content and the remaining deeper-effort gaps. It also preserves the newly supplied shared meta prompt unchanged, without replacing Brainstorm's canonical posture or activating instructions. The original analysis and handoff below retain their historical baseline and are not current missing-content reports.
+
 ## Contents
 
 | File | Purpose |
 |---|---|
+| [PROMPT-COLLECTION.md](PROMPT-COLLECTION.md) | Current phase-by-effort source inventory, separate core/domain/project collections, upstream pins/notices and explicit gaps; no new runtime behavior. |
+| [Original shared prompt](sources/b21bd6b9-pasted-text.txt), [provenance](sources/PROVENANCE.json) | Exact attachment bytes for “Ambitious, grounded collaboration,” retained for later cleanup with no assigned phase or effort. |
 | [CLOUD-PROMPT.md](CLOUD-PROMPT.md) | Copy-ready system/launch prompt for the cloud lead: source discovery, first assignments, ownership, verification and reporting boundaries. |
 | [ANALYSIS.md](ANALYSIS.md) | Full ontology/topology, phase contribution contracts, shared processes, current-code overlay, tool/skill reuse inventory, proposed effort recipes, next-work sequence and source register. |
 | [ontology.json](ontology.json) | Structured analysis: 54 concepts, 60 relationships and four diagram views. Includes the settled default composition and explicit Landing-content gap. **Not executable configuration or a new product schema.** |

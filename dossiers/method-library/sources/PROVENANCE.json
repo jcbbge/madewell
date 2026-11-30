@@ -1,0 +1,20 @@
+{
+  "kind": "preserved-prompt-source",
+  "schemaVersion": 1,
+  "title": "Ambitious, grounded collaboration",
+  "path": "b21bd6b9-pasted-text.txt",
+  "source": {
+    "kind": "user-attachment",
+    "url": "https://ampcode.com/user-content/attachments/b21bd6b9fc5ded0c9e453689ad030617b2d2899308f7e6c06d30f2b2182a9f1b-pasted-text.txt",
+    "suppliedBy": "Joshua Gantt",
+    "requestThread": "https://ampcode.com/threads/T-01a21926-e04e-75da-9db7-744355445fbf"
+  },
+  "bytes": 6604,
+  "sha256": "dfc2c1b90bba7a68773d64528f883567f6d0cdf0440adf60ebbbf4ec8c2634a3",
+  "fileIsUnmodified": true,
+  "phase": null,
+  "effort": null,
+  "placementStatus": "shared source retained; phase and effort unassigned",
+  "relationshipToBrainstorm": "related variant, not a byte-identical copy or approved replacement of ambitious-collaboration",
+  "activeBindingChanged": false
+}
