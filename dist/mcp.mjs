@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 
 // src/mcp.ts
-import { realpathSync as realpathSync3 } from "node:fs";
+import { existsSync, realpathSync as realpathSync3 } from "node:fs";
 import { isAbsolute as isAbsolute4, resolve as resolve7 } from "node:path";
 import { fileURLToPath as fileURLToPath4 } from "node:url";
 import { parseArgs } from "node:util";
@@ -4754,7 +4754,7 @@ var mcpMain = Effect16.fn("mw.mcpMain")(function* (args = process.argv.slice(2))
   yield* serveMcp(configuration);
 });
 await Effect16.runPromise(Effect16.scoped(Effect16.gen(function* () {
-  const entry = yield* trySync(() => process.argv[1] !== void 0 && realpathSync3(resolve7(process.argv[1])) === fileURLToPath4(import.meta.url));
+  const entry = yield* trySync(() => process.argv[1] !== void 0 && existsSync(resolve7(process.argv[1])) && realpathSync3(resolve7(process.argv[1])) === fileURLToPath4(import.meta.url));
   if (entry) yield* mcpMain();
 })).pipe(Effect16.matchCause({
   onSuccess: () => void 0,

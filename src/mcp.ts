@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Product stdio boundary: official SDK hosting; Effect owns services and scopes.
-import { realpathSync } from 'node:fs'
+import { existsSync, realpathSync } from 'node:fs'
 import { isAbsolute, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
@@ -308,7 +308,7 @@ export const mcpMain = Effect.fn('mw.mcpMain')(function*(args: ReadonlyArray<str
 
 // Resolve npm bin symlinks as well as direct node src/dist invocations.
 await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
-	const entry = yield* trySync(() => process.argv[1] !== undefined && realpathSync(resolve(process.argv[1])) === fileURLToPath(import.meta.url))
+	const entry = yield* trySync(() => process.argv[1] !== undefined && existsSync(resolve(process.argv[1])) && realpathSync(resolve(process.argv[1])) === fileURLToPath(import.meta.url))
 	if (entry) yield* mcpMain()
 })).pipe(Effect.matchCause({
 		onSuccess: () => undefined,
