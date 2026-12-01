@@ -57693,6 +57693,7 @@ var main = Effect_exports.gen(function* () {
   for (const k of ["preview", "status", "writers-stopped", "watch", "once", "dry-run", "inspect"]) options[k] = { type: "boolean" };
   const parsed3 = yield* Effect_exports.try({ try: () => parseArgs({ allowPositionals: true, options }), catch: (e) => usage2(String(e)) });
   const [command, ...args2] = parsed3.positionals, v = parsed3.values, path = defaultStorePath();
+  if (command === "ui" && (args2.length || Object.keys(v).some((key2) => !["host", "port"].includes(key2)))) return yield* usage2("ui serves in the foreground until interrupted. Only --host and --port are supported.");
   const portableOptions = ["inspect", "root", "config", "override", "component"];
   if (portableOptions.some((key2) => v[key2] !== void 0)) {
     if (command !== "cartridges" || v.inspect !== true || typeof v.root !== "string" || !v.root.trim() || args2.length || Object.keys(v).some((key2) => !portableOptions.includes(key2))) return yield* usage2("Use cartridges --inspect --root <directory> with only --config, --override or --component; do not mix inspection with another action.");

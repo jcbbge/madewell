@@ -1,9 +1,11 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import type { Decider, DecisionRequest, DecisionResult } from '@osolmaz/switch'
+import { Effect } from 'effect'
 import { MadeWellError } from '../src/errors.ts'
+import { createLedgerWork } from '../src/ledger.ts'
 import { revisionOf } from '../src/legacy.ts'
-import { openStore } from '../src/store.ts'
+import { openStore, Store } from '../src/store.ts'
 import { investigateEvidence } from '../src/switch-evidence.ts'
 
 // These probability values belong to a deterministic test double, not live inference.
@@ -132,16 +134,22 @@ test('failure on a second inference preserves the first answer, observation, nex
 	} finally { store.close() }
 })
 
-test('an empty evidence catalogue can finish its inspection without claiming the queued task is done', async () => {
+for (const legacy of [false, true]) test(`an empty evidence catalogue can finish its inspection without changing ${legacy ? 'legacy held' : 'open external'} work`, async () => {
 	const store = openStore(':memory:')
-	const item = store.create({ title: 'New work', objective: 'Unspecified outcome', source: 'Raw notes', workspace: '/unexecuted-test-workspace' })
 	const { decider, requests } = scripted(() => response('finish'))
 	try {
+		const input = { title: 'New work', objective: 'Unspecified outcome', source: 'Raw notes' }
+		const item = legacy ? store.create(input) : await Effect.runPromise(createLedgerWork(input).pipe(Effect.provideService(Store, store)))
+		const before = store.get(item.id)!
+		assert.equal(before.status, legacy ? 'held' : 'open')
+		assert.equal(before.execution.mode, 'external')
+		assert.equal(before.hold?.code, legacy ? 'legacy_execution' : undefined)
 		const result = await investigateEvidence(store, item.id, decider)
 		assert.deepEqual(Object.keys(requests[0]!.decisionQuestions.observation!.criteria), ['finish'])
 		assert.equal(result.ended, 'done')
+		assert.equal(result.taskAcceptance, 'unchanged')
 		assert.deepEqual(result.observations, [])
-		assert.equal(store.get(item.id)!.status, 'queued')
+		assert.deepEqual(store.get(item.id), before)
 		assert.equal(store.get(item.id)!.verification, undefined)
 	} finally { store.close() }
 })

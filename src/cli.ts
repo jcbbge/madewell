@@ -74,6 +74,7 @@ const main=Effect.gen(function*(){
  for(const k of ['preview','status','writers-stopped','watch','once','dry-run','inspect']) options[k]={type:'boolean'}
  const parsed=yield* Effect.try({try:()=>parseArgs({allowPositionals:true,options}),catch:e=>usage(String(e))})
  const [command,...args]=parsed.positionals,v=parsed.values as Record<string,string|boolean|undefined>,path=defaultStorePath()
+ if(command==='ui'&&(args.length||Object.keys(v).some(key=>!['host','port'].includes(key)))) return yield* usage('ui serves in the foreground until interrupted. Only --host and --port are supported.')
  const portableOptions=['inspect','root','config','override','component']
  if(portableOptions.some(key=>v[key]!==undefined)){
   if(command!=='cartridges'||v.inspect!==true||typeof v.root!=='string'||!v.root.trim()||args.length||Object.keys(v).some(key=>!portableOptions.includes(key))) return yield* usage('Use cartridges --inspect --root <directory> with only --config, --override or --component; do not mix inspection with another action.')

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
-import { mkdirSync, mkdtempSync, realpathSync, rmSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test } from 'node:test'
@@ -8,6 +8,7 @@ import { Effect } from 'effect'
 import { quote } from '../src/errors.ts'
 import { openStore } from '../src/store.ts'
 import { commandWorker, Worker } from '../src/worker.ts'
+import { resultPack } from './fixtures/prepared-output.ts'
 
 const cli = join(import.meta.dirname, '../src/cli.ts')
 const card = { harness: 'claude', provider: 'fixture', account: 'fixture', model: 'fixture', effort: 'low' as const }
@@ -37,6 +38,8 @@ test('command workers validate every result branch and keep malformed JSON envel
 test('malformed command results finish their CLI invocations and leave an actionable held item', { timeout: 45_000 }, () => {
 	const root = realpathSync(mkdtempSync(join(tmpdir(), 'mw-envelope-')))
 	try {
+		const pack = resultPack(), packPath = join(root, 'execution-pack.json')
+		writeFileSync(packPath, JSON.stringify(pack))
 		for (const [index, value] of [null, true, {}, { ok: true }].entries()) {
 			const repo = join(root, `repo-${index}`), home = join(root, `home-${index}`), path = join(home, 'work.db')
 			mkdirSync(repo)
@@ -50,19 +53,25 @@ test('malformed command results finish their CLI invocations and leave an action
 				return JSON.parse(result.stdout)
 			}
 			mw('settings')
-			const id = mw('start', '--objective', 'Check the command boundary', '--source', 'Isolated malformed-envelope fixture.').item.id
+			const captured = mw('start', '--objective', 'Check the command boundary', '--source', 'Isolated malformed-envelope fixture.', '--cartridges', packPath).item
+			assert.equal(captured.execution.mode, 'cartridge')
+			assert.equal(captured.status, 'queued')
+			const id = captured.id
 			mw('run')
 			const store = openStore(path)
 			try {
 				const item = store.get(id)!
+				assert.deepEqual(item.pack, pack)
 				assert.equal(item.status, 'held')
 				assert.equal(item.hold?.code, 'worker_failing')
-				assert.match(String(item.hold?.context.lastError), /invalid WorkerResult/)
+				assert.match(item.hold?.message ?? '', /invalid WorkerResult/)
+				assert.equal(item.hold?.context.job, captured.job)
 				const events = store.events(id)
 				const started = events.filter(e => e.kind === 'trace-started')
 				const finished = events.filter(e => e.kind === 'trace-finished')
 				assert.ok(started.length > 0)
 				assert.deepEqual(finished.map(e => e.data.invocation).sort(), started.map(e => e.data.invocation).sort(), 'no invocation is stranded')
+				assert.ok(store.calls(id).length > 0, 'the malformed adapter output was actually exercised')
 				assert.ok(store.calls(id).every(call => call.outcome === 'error' && /invalid WorkerResult/.test(call.error ?? '')))
 				assert.equal(store.runner(), null)
 			} finally { store.close() }

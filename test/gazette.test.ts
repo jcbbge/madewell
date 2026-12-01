@@ -2,10 +2,12 @@
 // gazette-model.json, GET /api/model on hive, 2026-10-25); the service is installed into a temporary home on a
 // scripted host, so neither systemd nor launchd is touched.
 import assert from 'node:assert/strict'
-import { spawnSync } from 'node:child_process'
+import { spawn, spawnSync } from 'node:child_process'
+import { once } from 'node:events'
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { createInterface } from 'node:readline'
 import { after, test } from 'node:test'
 import { installService, serviceStatus, servicePaths, uninstallService, type Host } from '../src/ui.ts'
 // @ts-ignore: the page's own modules are plain JavaScript
@@ -190,23 +192,58 @@ test('on macOS, --install writes one LaunchAgent and bootstraps it; again change
 	assert.deepEqual([existsSync(unit), existsSync(log!)], [false, false])
 })
 
-test('any other platform is refused with a Made Well error that names it; the CLI reports a service that is not installed and refuses two actions at once', () => {
+test('any other platform is refused with a Made Well error that names it', () => {
 	const { host } = scripted('win32')
 	assert.throws(() => installService(host, {}), (e: { code: string; context: { platform: string; supported: string[] }; next: { run: string }[] }) => e.code === 'ui_unsupported' && e.context.platform === 'win32' && e.context.supported.includes('linux') && e.next[0].run === 'mw ui')
 	assert.throws(() => uninstallService(host), (e: { code: string }) => e.code === 'ui_unsupported')
 	assert.equal(serviceStatus(host).installed, false)
+})
 
-	const home = mkdtempSync(join(root, 'home-'))
-	const env: Record<string, string | undefined> = { ...process.env, HOME: home, MW_HOME: join(home, 'mw') }
-	delete env.MW_STORE
-	const status = spawnSync(process.execPath, [cli, 'ui', '--status'], { env, encoding: 'utf8' })
-	assert.equal(status.status, 0, status.stderr)
-	const view = JSON.parse(status.stdout)
-	assert.deepEqual([view.installed, view.running, view.answering, view.address, view.next[0].run], [false, false, false, null, 'mw ui --install'])
-	const both = spawnSync(process.execPath, [cli, 'ui', '--install', '--status'], { env, encoding: 'utf8' })
-	assert.equal(both.status, 1)
-	assert.deepEqual([JSON.parse(both.stderr).error, JSON.parse(both.stderr).context], ['usage', { command: 'ui' }])
-	assert.equal(existsSync(join(home, '.config')), false, 'status writes nothing')
+for (const entry of [cli, join(import.meta.dirname, '../dist/mw.mjs')]) test(`${entry.endsWith('.ts') ? 'source' : 'built'} UI refuses unsupported flags and arguments before serving or writing state`, () => {
+	const home = mkdtempSync(join(root, 'invalid-ui-'))
+	try {
+		const env = { ...Object.fromEntries(Object.entries(process.env).filter(([key]) => !key.startsWith('MW_'))), HOME: home, MW_HOME: join(home, 'absent-home'), MW_STORE: join(home, 'absent-store/work.db'), MW_DEBUG: '0' }
+		for (const args of [['--status'], ['--watch'], ['--preview'], ['unexpected'], ['--install', '--status'], ['--uninstall']]) {
+			const result = spawnSync(process.execPath, [entry, 'ui', ...args, '--port', '0'], { env, encoding: 'utf8', timeout: 10_000, killSignal: 'SIGKILL' })
+			assert.equal(result.error, undefined, `${args}: ${result.error}`)
+			assert.equal(result.signal, null)
+			assert.equal(result.status, 1, result.stderr)
+			assert.equal(result.stdout, '', 'a refused command never announces a listening address')
+			const error = JSON.parse(result.stderr)
+			assert.deepEqual([error.error, error.context], ['usage', { command: 'ui' }])
+			assert.ok(error.message)
+			assert.ok(error.next.length > 0)
+			assert.equal(existsSync(join(home, 'absent-home')), false)
+			assert.equal(existsSync(join(home, 'absent-store')), false)
+			assert.equal(existsSync(join(home, '.config')), false)
+		}
+	} finally { rmSync(home, { recursive: true, force: true }) }
+})
+
+for (const entry of [cli, join(import.meta.dirname, '../dist/mw.mjs')]) test(`${entry.endsWith('.ts') ? 'source' : 'built'} UI serves in the foreground until interrupted`, { timeout: 15_000 }, async () => {
+	const home = mkdtempSync(join(root, 'foreground-ui-'))
+	const env = { ...Object.fromEntries(Object.entries(process.env).filter(([key]) => !key.startsWith('MW_'))), MW_HOME: home, MW_STORE: join(home, 'work.db'), MW_DEBUG: '0' }
+	const child = spawn(process.execPath, [entry, 'ui', '--host', '127.0.0.1', '--port', '0'], { env, stdio: ['ignore', 'pipe', 'pipe'], timeout: 10_000, killSignal: 'SIGKILL' })
+	const closed = new Promise<void>(resolve => child.once('close', () => resolve()))
+	const lines = createInterface({ input: child.stdout })
+	let stderr = ''
+	child.stderr.on('data', chunk => { stderr += chunk })
+	try {
+		const [line] = await Promise.race([once(lines, 'line'), closed.then(() => assert.fail(`UI exited before listening: ${stderr}`)), once(child, 'error').then(([error]) => { throw error })])
+		const address = JSON.parse(line).ui
+		assert.match(address, /^http:\/\/127\.0\.0\.1:[1-9]\d*\/$/)
+		const response = await fetch(`${address}api/model`, { signal: AbortSignal.timeout(3000) })
+		assert.equal(response.status, 200)
+		assert.deepEqual((await response.json()).items, [])
+		assert.equal(child.exitCode, null, 'serving does not return after printing the address')
+		assert.equal(child.signalCode, null)
+	} finally {
+		child.kill('SIGTERM')
+		await closed
+		lines.close()
+		rmSync(home, { recursive: true, force: true })
+	}
+	assert.equal(child.exitCode, 143, stderr)
 })
 
 for (const platform of ['linux', 'darwin'] as const) test(`${platform} uninstall retains the manifest and logs when stopping fails, and the same installation can be retried`, () => {
