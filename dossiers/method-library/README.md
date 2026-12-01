@@ -6,6 +6,18 @@ Josh approved the baseline analysis and requested that the analysis, assessments
 
 **Current source collection:** [PROMPT-COLLECTION.md](PROMPT-COLLECTION.md) inventories existing phase/effort material against the later MadeWell and agent-core revisions it names, including recovered Landing Light content and the remaining deeper-effort gaps. It also preserves the newly supplied shared meta prompt unchanged, without replacing Brainstorm's canonical posture or activating instructions. The original analysis and handoff below retain their historical baseline and are not current missing-content reports.
 
+## Check the collection
+
+From the repository root, run `npm run check:prompts`. This calls the [repository-owned checker](../../test/tooling/check-prompt-collection.py), adapted from the original scoped collection check. It requires Python 3.9+, Git, npm and network access to the two public source repositories; no npm install, private credentials, `.amp` files or local Git history is needed. It also works in a source export containing the tracked files. Success prints JSON with `ok: true`; integrity failures print JSON with the affected reference/file and recovery guidance, and exit nonzero.
+
+The check validates eight ordered phase rows, Delivery nesting, all 24 explained Light/Focused/Deep statuses, inline Markdown links in this README and the collection, local and pinned-source ATX heading fragments, immutable GitHub object paths, both complete source inventories against their deliberately pinned upstream revisions (bytes, hashes, blob IDs and notices), and the independently anchored 6,604-byte original attachment. `Gap:` and `Conditional source:` are valid statuses; the checker does not require a fixed number of gaps or author missing tiers. The original attachment remains unassigned and inactive.
+
+By default, the command clones disposable public Git mirrors and removes them afterward. For offline/repeated checks, provide existing complete mirrors: `npm run check:prompts -- --upstream /absolute/agent-core-public.git --madewell /absolute/madewell.git`. Neither mirror's HEAD must be current: the referenced full revisions must exist. `--root /absolute/source-export` selects another collection tree; `--help` lists the options. Source lookup failures are failures, not skipped checks. Deliberate snapshot/pin changes require custody review and a corresponding checker update; do not refresh canonical sources merely to make the check pass.
+
+Run `python3 test/tooling/prompt-collection-regression.py` for the [independent CLI regression controls](../../test/tooling/prompt-collection-regression.py). It accepts the same two mirror options, clones once by default, and exercises pristine/extra-gap successes plus deliberately broken copies without editing the collection. The final JSON summary and nonzero exit identify failures; this scoped check is separate from the product-wide test suite.
+
+This is a scoped integrity check, not a general Markdown parser, prompt-quality evaluation, proof of remote web availability, or runtime activation. It resolves the inline-link/ATX-heading syntax used here; the retained external attribution URL is allowlisted but not fetched. It does not police arbitrary runtime edits: independent acceptance must separately compare active prompts/configuration to the accepted base. No runtime binding or canonical prompt is changed by running it.
+
 ## Contents
 
 | File | Purpose |

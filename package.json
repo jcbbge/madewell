@@ -44,6 +44,7 @@
     "pretest": "npm run bundle",
     "test": "env $(env | grep -o '^MW_[A-Z_]*' | sed 's/^/-u /') node --test test/*.test.ts",
     "typecheck": "tsc",
+    "check:prompts": "python3 test/tooling/check-prompt-collection.py",
     "smoke:mcp": "node test/tooling/mcp-smoke.ts",
     "smoke:mcp:product": "node test/tooling/product-mcp-smoke.ts",
     "inspect:mcp": "mcp-inspector --cli",
