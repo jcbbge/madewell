@@ -715,17 +715,17 @@ var loadPack = (path) => Effect2.gen(function* () {
     try: () => readFileSync(path, "utf8"),
     catch: (e) => new MadeWellError({ code: "cartridges_unreadable", message: `Cannot read the cartridge pack ${path}.`, context: { path, reason: String(e) }, next: [{ run: `ls -l ${path}`, why: "check the file exists and is readable" }, { run: "mw cartridges", why: "print the default pack to start one from" }] })
   });
-  const invalid = (problems2) => new MadeWellError({
+  const invalid2 = (problems2) => new MadeWellError({
     code: "cartridges_invalid",
     message: `The cartridge pack ${path} does not plug into the console.`,
     context: { path, problems: problems2 },
     cause: 'A pack is {name, runtime?, version?, brief?, discovery: [cartridge], delivery: [cartridge]}. Each cartridge has steps. Historical software packs remain read-only. runtime "functions" has no required nodes: use agent profiles, trusted commands, or nested children with input/output contracts.',
     next: [{ run: `$EDITOR ${path}`, why: "fix each problem in context.problems" }, { run: "mw cartridges", why: "compare with the unspecified inert lane" }]
   });
-  const json = yield* Effect2.try({ try: () => JSON.parse(text5), catch: (e) => invalid([`It is not valid JSON: ${String(e)}`]) });
-  const pack = yield* Schema4.decodeUnknownEffect(Pack)(json).pipe(Effect2.mapError((e) => invalid([String(e)])));
+  const json = yield* Effect2.try({ try: () => JSON.parse(text5), catch: (e) => invalid2([`It is not valid JSON: ${String(e)}`]) });
+  const pack = yield* Schema4.decodeUnknownEffect(Pack)(json).pipe(Effect2.mapError((e) => invalid2([String(e)])));
   const problems = problemsOf(pack);
-  if (problems.length) return yield* invalid(problems);
+  if (problems.length) return yield* invalid2(problems);
   return pack;
 });
 var Text2 = Schema4.String;
@@ -2352,9 +2352,116 @@ function assertPerformedEffort(performed, effective, recipe) {
 
 // src/skill-package.ts
 import { createHash as createHash7 } from "node:crypto";
-import { closeSync as closeSync4, constants as constants3, fstatSync as fstatSync3, lstatSync as lstatSync3, openSync as openSync4, readFileSync as readFileSync5, readdirSync as readdirSync2 } from "node:fs";
+import { closeSync as closeSync5, constants as constants4, fstatSync as fstatSync3, lstatSync as lstatSync3, openSync as openSync4, readFileSync as readFileSync5, readdirSync as readdirSync2 } from "node:fs";
 import { basename, isAbsolute as isAbsolute3, relative, resolve as resolve3, sep as sep2 } from "node:path";
 import { parseDocument } from "yaml";
+
+// src/darwin-reader.ts
+import { closeSync as closeSync4, constants as constants3 } from "node:fs";
+import { createRequire as nativeRequire } from "node:module";
+import { getSystemErrorName } from "node:util";
+var recovery = [{ run: "mw", why: "Restore the installed runtime dependencies, including the matching Koffi macOS optional binary, and inspect the explicit root/package grant. No pathname fallback is allowed." }];
+var invalid = (message2, context2) => {
+  throw new MadeWellError({ code: "portable_invalid", message: message2, context: context2, next: recovery });
+};
+function loadDarwin() {
+  if (process.platform !== "darwin" || !["arm64", "x64"].includes(process.arch)) {
+    throw new MadeWellError({ code: "portable_unreadable", message: "Unsupported Darwin reader architecture.", context: { platform: process.platform, architecture: process.arch }, next: recovery });
+  }
+  const ffi = nativeRequire(import.meta.url)("koffi");
+  const libc = ffi.load("/usr/lib/libSystem.B.dylib");
+  const timespec = ffi.struct({ seconds: "int64_t", nanoseconds: "int64_t" });
+  const stat = ffi.struct({
+    device: "int32_t",
+    mode: "uint16_t",
+    links: "uint16_t",
+    inode: "uint64_t",
+    uid: "uint32_t",
+    gid: "uint32_t",
+    rdev: "int32_t",
+    access: timespec,
+    modified: timespec,
+    changed: timespec,
+    birth: timespec,
+    size: "int64_t",
+    blocks: "int64_t",
+    blockSize: "int32_t",
+    flags: "uint32_t",
+    generation: "uint32_t",
+    spare: "int32_t",
+    reserved: "int64_t[2]"
+  });
+  const dirent = ffi.struct({ inode: "uint64_t", offset: "uint64_t", length: "uint16_t", nameLength: "uint16_t", type: "uint8_t" });
+  const inodeSymbol = (name) => process.arch === "x64" ? `${name}$INODE64` : name;
+  const openat = libc.func("int openat(int fd, const char *path, int flags, ...)");
+  const fstatat = libc.func(inodeSymbol("fstatat"), "int", ["int", "str", ffi.out(ffi.pointer(stat)), "int"]);
+  const fdopendir = libc.func(inodeSymbol("fdopendir"), "void *", ["int"]);
+  const readdir = libc.func(inodeSymbol("readdir"), "void *", ["void *"]);
+  const closedir = libc.func("int closedir(void *stream)");
+  const failed2 = (syscall) => {
+    const ioCode = getSystemErrorName(-ffi.errno());
+    throw new MadeWellError({
+      code: ["ELOOP", "ENOTDIR"].includes(ioCode) ? "portable_invalid" : "portable_unreadable",
+      message: "Could not safely read the explicitly granted local material.",
+      context: { syscall, ioCode },
+      next: recovery
+    });
+  };
+  const basename3 = (name) => {
+    if (!name || name === "." || name === ".." || /[\/\0]/.test(name)) invalid("A native child must be one local basename.", { name });
+  };
+  const kind = (parent, name) => {
+    const result = {};
+    if (fstatat(parent, name, result, 32) < 0) failed2("fstatat");
+    return result.mode & 61440;
+  };
+  const open = (parent, name, directory) => {
+    basename3(name);
+    if (!directory && kind(parent, name) !== 32768) invalid("Only regular files may be read; symlinks and special files are refused.", { name });
+    const flags = constants3.O_RDONLY | constants3.O_NOFOLLOW | 16777216 | (directory ? constants3.O_DIRECTORY : constants3.O_NONBLOCK);
+    const fd = openat(parent, name, flags);
+    if (fd < 0) failed2("openat");
+    return fd;
+  };
+  const entries = (parent) => {
+    const fd = openat(parent, ".", constants3.O_RDONLY | constants3.O_DIRECTORY | constants3.O_NOFOLLOW | 16777216);
+    if (fd < 0) failed2("openat");
+    const stream = fdopendir(fd);
+    if (stream === null) {
+      const error = ffi.errno();
+      closeSync4(fd);
+      ffi.errno(error);
+      failed2("fdopendir");
+    }
+    const result = [];
+    try {
+      for (; ; ) {
+        ffi.errno(0);
+        const pointer = readdir(stream);
+        if (pointer === null) {
+          if (ffi.errno()) failed2("readdir");
+          break;
+        }
+        const entry = ffi.decode(pointer, dirent);
+        if (entry.nameLength < 1 || entry.nameLength > 1023 || entry.length < 21 + entry.nameLength + 1) invalid("Invalid native directory entry.", { length: entry.length, nameLength: entry.nameLength });
+        const name = ffi.decode(pointer, 21, "char", entry.nameLength);
+        if (name === "." || name === "..") continue;
+        basename3(name);
+        let type = entry.type << 12;
+        const mode = () => type || (type = kind(parent, name));
+        result.push({ name, isDirectory: () => mode() === 16384, isFile: () => mode() === 32768 });
+      }
+    } finally {
+      closedir(stream);
+    }
+    return result;
+  };
+  return { open, entries };
+}
+var reader;
+var darwinReader = () => reader ??= loadDarwin();
+
+// src/skill-package.ts
 var hash2 = (bytes2) => createHash7("sha256").update(bytes2).digest("hex");
 var identityOf = (origin, manifest) => hash2(JSON.stringify({
   origin,
@@ -2417,8 +2524,8 @@ function within2(root, path) {
   return suffix;
 }
 function childPath(fd, child) {
-  const base = process.platform === "linux" ? "/proc/self/fd" : process.platform === "darwin" ? "/dev/fd" : void 0;
-  if (!base || !constants3.O_NOFOLLOW || !constants3.O_DIRECTORY) {
+  const base = process.platform === "linux" ? "/proc/self/fd" : void 0;
+  if (!base || !constants4.O_NOFOLLOW || !constants4.O_DIRECTORY) {
     refuse("portable_unreadable", "This host does not support descriptor-anchored local package reads.", { platform: process.platform });
   }
   return `${base}/${fd}/${child}`;
@@ -2427,32 +2534,34 @@ function directoryAt(fd, parts, action) {
   let current = fd;
   try {
     for (const part of parts) {
-      const next = openSync4(childPath(current, part), constants3.O_RDONLY | constants3.O_DIRECTORY | constants3.O_NOFOLLOW);
+      const next = process.platform === "darwin" ? darwinReader().open(current, part, true) : openSync4(childPath(current, part), constants4.O_RDONLY | constants4.O_DIRECTORY | constants4.O_NOFOLLOW);
       const previous = current;
       current = next;
-      if (previous !== fd) closeSync4(previous);
+      if (previous !== fd) closeSync5(previous);
     }
     return action(current);
   } finally {
-    if (current !== fd) closeSync4(current);
+    if (current !== fd) closeSync5(current);
   }
 }
 function withRoot(root, action) {
   const canonical2 = absolutePath(root, "root");
-  const fd = openSync4("/", constants3.O_RDONLY | constants3.O_DIRECTORY);
+  const fd = openSync4("/", constants4.O_RDONLY | constants4.O_DIRECTORY);
   try {
     return directoryAt(fd, canonical2.split("/").filter(Boolean), (directory) => action(directory, canonical2));
   } finally {
-    closeSync4(fd);
+    closeSync5(fd);
   }
 }
 function readAt(directory, path) {
   resourcePath(path);
   const parts = path.split("/");
   return directoryAt(directory, parts.slice(0, -1), (parent) => {
-    const target2 = childPath(parent, parts.at(-1));
-    if (!lstatSync3(target2).isFile()) refuse("portable_invalid", "Only regular files may be read; symlinks and special files are refused.", { path });
-    const fd = openSync4(target2, constants3.O_RDONLY | constants3.O_NOFOLLOW | constants3.O_NONBLOCK);
+    const fd = process.platform === "darwin" ? darwinReader().open(parent, parts.at(-1), false) : (() => {
+      const target2 = childPath(parent, parts.at(-1));
+      if (!lstatSync3(target2).isFile()) refuse("portable_invalid", "Only regular files may be read; symlinks and special files are refused.", { path });
+      return openSync4(target2, constants4.O_RDONLY | constants4.O_NOFOLLOW | constants4.O_NONBLOCK);
+    })();
     try {
       const before = fstatSync3(fd, { bigint: true });
       if (!before.isFile()) refuse("portable_invalid", "Only regular files may be read.", { path });
@@ -2463,7 +2572,7 @@ function readAt(directory, path) {
       }
       return bytes2;
     } finally {
-      closeSync4(fd);
+      closeSync5(fd);
     }
   });
 }
@@ -2474,7 +2583,8 @@ function manifestAt(directory, scope) {
   while (pending.length) {
     const prefix = pending.pop();
     directoryAt(directory, prefix ? prefix.split("/") : [], (parent) => {
-      for (const entry of readdirSync2(childPath(parent, "."), { withFileTypes: true })) {
+      const entries = process.platform === "darwin" ? darwinReader().entries(parent) : readdirSync2(childPath(parent, "."), { withFileTypes: true });
+      for (const entry of entries) {
         if (scope === "runtime" && !prefix && !["SKILL.md", "references", "assets"].includes(entry.name)) continue;
         const path = prefix ? `${prefix}/${entry.name}` : entry.name;
         resourcePath(path);
@@ -2529,18 +2639,18 @@ function frontmatterOf(instructions, origin) {
   }
   if (!data || typeof data !== "object" || Array.isArray(data)) refuse("portable_invalid", "Frontmatter must be a mapping.", { origin });
   const fields = data;
-  const invalid = (field, reason) => refuse("portable_invalid", reason, { origin, field });
+  const invalid2 = (field, reason) => refuse("portable_invalid", reason, { origin, field });
   if (typeof fields.name !== "string" || !/^[\p{Ll}\p{N}]+(?:-[\p{Ll}\p{N}]+)*$/u.test(fields.name) || [...fields.name].length > 64 || fields.name !== basename(origin)) {
-    invalid("name", "Skill name must match its directory and contain 1\u201364 Unicode code points comprising lowercase letters, numbers, and single internal hyphens.");
+    invalid2("name", "Skill name must match its directory and contain 1\u201364 Unicode code points comprising lowercase letters, numbers, and single internal hyphens.");
   }
-  if (typeof fields.description !== "string" || !fields.description.trim() || [...fields.description].length > 1024) invalid("description", "Skill description must be a nonempty string of at most 1024 characters.");
+  if (typeof fields.description !== "string" || !fields.description.trim() || [...fields.description].length > 1024) invalid2("description", "Skill description must be a nonempty string of at most 1024 characters.");
   for (const field of ["license", "compatibility", "allowed-tools"]) {
-    if (Object.hasOwn(fields, field) && typeof fields[field] !== "string") invalid(field, "Optional standard skill fields must have their standard string shapes.");
+    if (Object.hasOwn(fields, field) && typeof fields[field] !== "string") invalid2(field, "Optional standard skill fields must have their standard string shapes.");
   }
-  if (typeof fields.compatibility === "string" && (!fields.compatibility.trim() || [...fields.compatibility].length > 500)) invalid("compatibility", "Compatibility must contain 1\u2013500 characters when present.");
+  if (typeof fields.compatibility === "string" && (!fields.compatibility.trim() || [...fields.compatibility].length > 500)) invalid2("compatibility", "Compatibility must contain 1\u2013500 characters when present.");
   if (Object.hasOwn(fields, "metadata")) {
     const metadata = fields.metadata;
-    if (!metadata || typeof metadata !== "object" || Array.isArray(metadata) || Object.values(metadata).some((value) => typeof value !== "string")) invalid("metadata", "Skill metadata must map string keys to string values.");
+    if (!metadata || typeof metadata !== "object" || Array.isArray(metadata) || Object.values(metadata).some((value) => typeof value !== "string")) invalid2("metadata", "Skill metadata must map string keys to string values.");
   }
   return fields;
 }
@@ -3572,9 +3682,9 @@ var ids = z5.array(id).nonempty().refine((values) => new Set(values).size === va
 var PreviewPortableInput = z5.object({ ...target, ids }).strict();
 var PromotePortableInput = z5.object({ ...mutation, ids, candidateRevisions: z5.record(z5.string(), revision2) }).strict();
 var ReplacePortableInput = z5.object({ ...mutation, reason: text4, ...selection }).strict();
-var recovery = [{ run: "inspect_work", why: "Inspect saved work before revising intent. Recover uncertain outcomes using the original requestId and exact body; never automatically choose a new ID." }];
-var fail5 = (message2, context2 = {}) => new MadeWellError({ code: "portable_invalid", message: message2, context: context2, next: recovery });
-var asError = (cause) => cause instanceof MadeWellError ? new MadeWellError({ code: cause.code, message: cause.message, context: cause.context, next: cause.next.length ? cause.next : recovery, ...cause.cause ? { cause: cause.cause } : {} }) : fail5("Portable work operation failed.", { reason: String(cause) });
+var recovery2 = [{ run: "inspect_work", why: "Inspect saved work before revising intent. Recover uncertain outcomes using the original requestId and exact body; never automatically choose a new ID." }];
+var fail5 = (message2, context2 = {}) => new MadeWellError({ code: "portable_invalid", message: message2, context: context2, next: recovery2 });
+var asError = (cause) => cause instanceof MadeWellError ? new MadeWellError({ code: cause.code, message: cause.message, context: cause.context, next: cause.next.length ? cause.next : recovery2, ...cause.cause ? { cause: cause.cause } : {} }) : fail5("Portable work operation failed.", { reason: String(cause) });
 var attempt2 = (run) => Effect13.try({ try: run, catch: asError });
 var decode3 = (schema, input) => {
   const parsed = schema.safeParse(input);
@@ -3636,7 +3746,7 @@ function scopedResults(state, node, available = state.results) {
 }
 function scoped(store, root, itemId2) {
   const item = store.get(itemId2);
-  if (!item) throw new MadeWellError({ code: "item_not_found", message: "No work item has this number.", context: { id: itemId2 }, next: recovery });
+  if (!item) throw new MadeWellError({ code: "item_not_found", message: "No work item has this number.", context: { id: itemId2 }, next: recovery2 });
   if (item.workspace !== root || item.portable?.root !== root || item.portable.version !== 1) throw fail5("This is not portable work in the explicitly granted root.", { itemId: itemId2, root });
   return item;
 }
@@ -4016,18 +4126,18 @@ var PortableWork = class extends Context6.Service()("madewell/PortableWork") {
 var portableWorkLayer = (configuration) => Layer7.effect(PortableWork, attempt2(() => operations2(validateGrantedRoot(configuration.root))));
 
 // src/mcp-telemetry.ts
-import { closeSync as closeSync5, constants as constants4, fstatSync as fstatSync4, lstatSync as lstatSync6, openSync as openSync5, realpathSync as realpathSync2, statSync, writeSync } from "node:fs";
+import { closeSync as closeSync6, constants as constants5, fstatSync as fstatSync4, lstatSync as lstatSync6, openSync as openSync5, realpathSync as realpathSync2, statSync, writeSync } from "node:fs";
 import { basename as basename2, dirname as dirname7, resolve as resolve6 } from "node:path";
 import { context, metrics as metrics2, trace, ROOT_CONTEXT, SpanKind, SpanStatusCode } from "@opentelemetry/api";
 import { NodeSDK } from "@opentelemetry/sdk-node";
 import { PeriodicExportingMetricReader } from "@opentelemetry/sdk-metrics";
 import { AlwaysOnSampler, SimpleSpanProcessor } from "@opentelemetry/sdk-trace";
 import { Effect as Effect14 } from "effect";
-var recovery2 = [{
+var recovery3 = [{
   run: "node src/mcp.ts --root <ABSOLUTE_ROOT> --store <SELECTED_STORE> --telemetry-file <SEPARATE_LOCAL_JSONL>",
   why: "Correct the explicit paths before restarting (or use dist/mcp.mjs for the bundle). Keep telemetry separate from the Store and SQLite sidecars, including symlink/hardlink aliases, with an existing writable telemetry parent. Preserve the original Store and pending requestId/body; do not automatically resubmit mutations."
 }];
-var failure2 = (cause) => cause instanceof MadeWellError ? cause : new MadeWellError({ code: "mcp_failed", message: "Local MCP telemetry failed.", context: { reason: String(cause) }, next: recovery2 });
+var failure2 = (cause) => cause instanceof MadeWellError ? cause : new MadeWellError({ code: "mcp_failed", message: "Local MCP telemetry failed.", context: { reason: String(cause) }, next: recovery3 });
 var missing = (cause) => typeof cause === "object" && cause !== null && "code" in cause && cause.code === "ENOENT";
 var sameFile = (left, right) => left.dev === right.dev && left.ino === right.ino;
 function canonicalDestination(path) {
@@ -4079,7 +4189,7 @@ function assertTelemetryStoreSeparation(storePath, file, fd) {
         code: "mcp_failed",
         message: "Telemetry must not share the selected Store or a SQLite sidecar destination.",
         context: { reason: "telemetry_store_collision", store: storePath, telemetryFile: file ?? "stderr", conflictingDestination: target2 },
-        next: recovery2
+        next: recovery3
       });
     }
   }
@@ -4087,7 +4197,7 @@ function assertTelemetryStoreSeparation(storePath, file, fd) {
 }
 async function openTelemetry(storePath, file, now) {
   const selected = assertTelemetryStoreSeparation(storePath, file);
-  const fd = file === void 0 ? 2 : openSync5(file, constants4.O_WRONLY | constants4.O_APPEND | constants4.O_CREAT | constants4.O_NOFOLLOW | constants4.O_NONBLOCK, 384);
+  const fd = file === void 0 ? 2 : openSync5(file, constants5.O_WRONLY | constants5.O_APPEND | constants5.O_CREAT | constants5.O_NOFOLLOW | constants5.O_NONBLOCK, 384);
   let sdk;
   try {
     if (file !== void 0 && !fstatSync4(fd).isFile()) throw failure2("The telemetry destination must be a regular file.");
@@ -4099,7 +4209,7 @@ async function openTelemetry(storePath, file, now) {
           code: "mcp_failed",
           message: "A selected Store or telemetry destination changed; no further telemetry or writable Store acquisition is allowed.",
           context: { reason: "destination_changed", store: storePath, telemetryFile: file ?? "stderr" },
-          next: recovery2
+          next: recovery3
         });
       }
     };
@@ -4143,12 +4253,12 @@ async function openTelemetry(storePath, file, now) {
       async shutdown() {
       }
     };
-    const reader = new PeriodicExportingMetricReader({ exporter, exportIntervalMillis: 1e3 });
+    const reader2 = new PeriodicExportingMetricReader({ exporter, exportIntervalMillis: 1e3 });
     sdk = new NodeSDK({
       serviceName: "madewell-mcp",
       autoDetectResources: false,
       spanProcessors: [new SimpleSpanProcessor({ exporter: spans })],
-      metricReaders: [reader],
+      metricReaders: [reader2],
       logRecordProcessors: [],
       textMapPropagator: null,
       sampler: new AlwaysOnSampler()
@@ -4204,7 +4314,7 @@ async function openTelemetry(storePath, file, now) {
           }
           if (!("method" in message2) && "id" in message2 && message2.id !== null && message2.id !== void 0) {
             finish(message2.id, "error" in message2 ? "protocol_error" : message2.result.isError === true ? "tool_error" : void 0);
-            if (!closing) await reader.forceFlush();
+            if (!closing) await reader2.forceFlush();
           }
         };
       },
@@ -4214,7 +4324,7 @@ async function openTelemetry(storePath, file, now) {
         try {
           await sdk.shutdown();
         } finally {
-          if (file !== void 0) closeSync5(fd);
+          if (file !== void 0) closeSync6(fd);
         }
       }
     };
@@ -4222,7 +4332,7 @@ async function openTelemetry(storePath, file, now) {
     try {
       await sdk?.shutdown();
     } finally {
-      if (file !== void 0) closeSync5(fd);
+      if (file !== void 0) closeSync6(fd);
     }
     throw cause;
   }

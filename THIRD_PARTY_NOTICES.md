@@ -2,6 +2,11 @@
 
 The bundled CLI includes `yaml` version 2.9.1, licensed under ISC. The product MCP adapter uses separately installed runtime dependencies with their own package license notices. This notice does not select a license for Made Well itself.
 
+The macOS descriptor-relative safe reader loads separately installed `koffi`
+version 3.4.0 and its matching optional native binary, licensed under MIT.
+Copyright (C) 2026 Niels Martignène. Retain their distributed license notices
+when copying a runtime with its dependencies.
+
 ## Brainstorm ordinary skills
 
 The Brainstorm skill bodies and supporting assets are an unmodified snapshot of

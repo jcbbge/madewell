@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { existsSync, mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
+import fs, { existsSync, mkdirSync, mkdtempSync, renameSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
+import { syncBuiltinESMExports } from 'node:module'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { test } from 'node:test'
@@ -66,6 +67,78 @@ test('ordinary YAML skill preserves exact UTF-8, CRLF, frontmatter and independe
 		assert.deepEqual(loadSkillPackage(f.root, f.directory), snapshot)
 		assert.deepEqual(readGrantedFile(f.root, join(f.directory, 'assets/raw.bin')), expected['assets/raw.bin'])
 	} finally { f.close() }
+})
+
+test('nested package reads and refused reads never change process cwd, even temporarily', (t) => {
+	const f = fixture()
+	const cwd = process.cwd()
+	const chdir = process.chdir.bind(process)
+	const changes = t.mock.method(process, 'chdir')
+	try {
+		const path = 'references/space 雪/deeper/exact.txt'
+		const bytes = Buffer.from('  Café 😀\r\n\tNo normalization.  \r\n')
+		f.put(`ordinary/${path}`, bytes)
+		const snapshot = loadSkillPackage(f.root, f.directory)
+		assert.equal(snapshot.instructions, instructions)
+		assert.deepEqual(readSkillFile(f.root, snapshot, path), bytes)
+		assert.deepEqual(readGrantedFile(f.root, join(f.directory, path)), bytes)
+		refuses(() => readSkillFile(f.root, snapshot, '../private.txt'))
+		symlinkSync(join(f.directory, path), join(f.directory, 'linked.txt'))
+		refuses(() => readGrantedFile(f.root, join(f.directory, 'linked.txt')))
+		refuses(() => loadSkillPackage(f.root, f.directory))
+		assert.equal(process.cwd(), cwd)
+		assert.equal(changes.mock.callCount(), 0, 'saving and restoring cwd still changes process-global state')
+	} finally {
+		changes.mock.restore()
+		if (process.cwd() !== cwd) chdir(cwd)
+		f.close()
+	}
+})
+
+test('replacing a support directory after its file is opened cannot redirect pinned traversal', (t) => {
+	const f = fixture()
+	const outside = fixture()
+	const cwd = process.cwd()
+	const fstat = fs.fstatSync
+	let swapped = false
+	try {
+		f.put('ordinary/references/z-after.md', 'Original later support file.\r\n')
+		const inside = fs.statSync(join(f.directory, 'references/guide.md'))
+		const before = loadSkillPackage(f.root, f.directory)
+		outside.put('ordinary/references/guide.md', 'OUTSIDE GRANT: must never become package support\n')
+		outside.put('ordinary/references/z-after.md', 'OUTSIDE GRANT: later support must remain anchored too\n')
+		// Both backends inspect opened files through Node, even when directory
+		// enumeration uses native libc. Match the inode, not an fd path or number.
+		const inspection = t.mock.method(fs, 'fstatSync', (...args: unknown[]) => {
+			const stats = Reflect.apply(fstat, fs, args) as fs.Stats | fs.BigIntStats
+			if (!swapped && String(stats.dev) === String(inside.dev) && String(stats.ino) === String(inside.ino)) {
+				swapped = true
+				renameSync(join(f.directory, 'references'), join(f.directory, 'original-references'))
+				symlinkSync(join(outside.directory, 'references'), join(f.directory, 'references'), 'dir')
+			}
+			return stats
+		})
+		syncBuiltinESMExports()
+		try {
+			let snapshot: ReturnType<typeof loadSkillPackage> | undefined
+			try { snapshot = loadSkillPackage(f.root, f.directory) } catch (error) {
+				assert.ok(error instanceof MadeWellError, 'a detected directory replacement fails through the public error contract')
+				assert.ok(['portable_invalid', 'portable_unreadable', 'portable_stale'].includes(error.code))
+				assert.ok(Object.keys(error.context).length > 0)
+				assert.ok(error.next.length > 0)
+			}
+			assert.equal(swapped, true, 'the race must actually occur during this load')
+			if (snapshot) {
+				assert.equal(snapshot.instructions, instructions)
+				assert.deepEqual(snapshot.manifest, before.manifest, 'success may describe only the original pinned directory, never outside bytes')
+			}
+			assert.equal(process.cwd(), cwd)
+		} finally {
+			inspection.mock.restore()
+			syncBuiltinESMExports()
+		}
+		refuses(() => readGrantedFile(f.root, join(f.directory, 'references/guide.md')))
+	} finally { f.close(); outside.close() }
 })
 
 test('same-size mutations are stale under a retained manifest but fresh loads deliberately acquire new identity', () => {

@@ -282,6 +282,33 @@ node dist/mw.mjs cartridges --check builtin:grammar
 
 The [operating guide](OPERATIONS.md) covers source setup and a plain-copy packed runtime with no global CLI installation or cross-project runtime links. Its `mw` examples use a shell function pointing at the selected binary. Installing a GitHub default branch is not a substitute for choosing this delivered revision.
 
+### macOS local MCP installation
+
+Install Git and a supported Node.js with npm on the Mac where your MCP host will
+launch the server. The [official Node installer](https://nodejs.org/en/download)
+is sufficient; full Xcode and Homebrew are not required for the prebuilt runtime.
+If Git is missing, Apple's `xcode-select --install` installs the Command Line
+Tools. The product requires Node ≥24.15; the included Inspector additionally
+requires `^22.23.4 || ^24.22.1 || >=26.12.1`. Node 26.13.0 was exercised on Apple
+Silicon. Intel macOS has not been executed.
+
+Keep the installation beside your projects, with a separate material root and
+private persistent data directory. After cloning this repository at the revision
+you intend to use, run `npm ci --ignore-scripts` and `npm run bundle` in its
+directory. Keep `node_modules` and the shipped skill files with `dist`: the macOS
+safe reader uses Koffi's matching optional prebuilt binary, not `/dev/fd` child
+paths, shell commands, a compiler or a pathname fallback. Do not omit optional
+dependencies. A missing matching binary must be fixed at installation rather
+than bypassing the reader's no-symlink protections.
+
+Configure your host for **local stdio**, using the absolute Node executable from
+`command -v node` and absolute arguments:
+`/path/to/madewell/dist/mcp.mjs --root /path/to/material --store /path/to/private-data/madewell.db`.
+The root must already exist; keep it and the store path stable across restarts.
+GUI apps may not inherit your terminal's PATH, and JSON configuration does not
+expand `$HOME` or `~`. The host normally starts the process. This is not a native
+client certification, an npm registry release or an always-on service.
+
 ## Use
 
 Put your notes in, from any project. That is the whole act:

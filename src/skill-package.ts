@@ -3,6 +3,7 @@ import { closeSync, constants, fstatSync, lstatSync, openSync, readFileSync, rea
 import { basename, isAbsolute, relative, resolve, sep } from 'node:path'
 import { parseDocument } from 'yaml'
 import { MadeWellError, quote } from './errors.ts'
+import { darwinReader } from './darwin-reader.ts'
 
 export interface SkillPackage {
 	readonly origin: string
@@ -79,7 +80,7 @@ function within(root: string, path: string): string {
  * O_NOFOLLOW refuses symlinks, including during replacement races. Fail closed on
  * hosts without this facility rather than falling back to check-then-open paths. */
 function childPath(fd: number, child: string): string {
-	const base = process.platform === 'linux' ? '/proc/self/fd' : process.platform === 'darwin' ? '/dev/fd' : undefined
+	const base = process.platform === 'linux' ? '/proc/self/fd' : undefined
 	if (!base || !constants.O_NOFOLLOW || !constants.O_DIRECTORY) {
 		refuse('portable_unreadable', 'This host does not support descriptor-anchored local package reads.', { platform: process.platform })
 	}
@@ -90,7 +91,8 @@ function directoryAt<T>(fd: number, parts: ReadonlyArray<string>, action: (direc
 	let current = fd
 	try {
 		for (const part of parts) {
-			const next = openSync(childPath(current, part), constants.O_RDONLY | constants.O_DIRECTORY | constants.O_NOFOLLOW)
+			const next = process.platform === 'darwin' ? darwinReader().open(current, part, true)
+				: openSync(childPath(current, part), constants.O_RDONLY | constants.O_DIRECTORY | constants.O_NOFOLLOW)
 			const previous = current
 			current = next
 			if (previous !== fd) closeSync(previous)
@@ -110,10 +112,12 @@ function readAt(directory: number, path: string): Buffer {
 	resourcePath(path)
 	const parts = path.split('/')
 	return directoryAt(directory, parts.slice(0, -1), parent => {
-		const target = childPath(parent, parts.at(-1)!)
-		if (!lstatSync(target).isFile()) refuse('portable_invalid', 'Only regular files may be read; symlinks and special files are refused.', { path })
-		// NONBLOCK prevents a substituted FIFO from hanging before the regular-file check.
-		const fd = openSync(target, constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK)
+		const fd = process.platform === 'darwin' ? darwinReader().open(parent, parts.at(-1)!, false) : (() => {
+			const target = childPath(parent, parts.at(-1)!)
+			if (!lstatSync(target).isFile()) refuse('portable_invalid', 'Only regular files may be read; symlinks and special files are refused.', { path })
+			// NONBLOCK prevents a substituted FIFO from hanging before the regular-file check.
+			return openSync(target, constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK)
+		})()
 		try {
 			const before = fstatSync(fd, { bigint: true })
 			if (!before.isFile()) refuse('portable_invalid', 'Only regular files may be read.', { path })
@@ -134,7 +138,8 @@ function manifestAt(directory: number, scope?: 'runtime'): { manifest: Entry[]; 
 	while (pending.length) {
 		const prefix = pending.pop()!
 		directoryAt(directory, prefix ? prefix.split('/') : [], parent => {
-			for (const entry of readdirSync(childPath(parent, '.'), { withFileTypes: true })) {
+			const entries = process.platform === 'darwin' ? darwinReader().entries(parent) : readdirSync(childPath(parent, '.'), { withFileTypes: true })
+			for (const entry of entries) {
 				if (scope === 'runtime' && !prefix && !['SKILL.md', 'references', 'assets'].includes(entry.name)) continue
 				const path = prefix ? `${prefix}/${entry.name}` : entry.name
 				resourcePath(path)
