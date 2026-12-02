@@ -282,6 +282,34 @@ node dist/mw.mjs cartridges --check builtin:grammar
 
 The [operating guide](OPERATIONS.md) covers source setup and a plain-copy packed runtime with no global CLI installation or cross-project runtime links. Its `mw` examples use a shell function pointing at the selected binary. Installing a GitHub default branch is not a substitute for choosing this delivered revision.
 
+### Dependency security evidence (2026-12-02)
+
+The lockfile updates only transitive development dependency `ws` from 8.22.0 to
+8.23.1 within its parents' existing ranges. The official
+[GHSA-37g9-w4hg-h9qr / CVE-2026-140009](https://github.com/advisories/GHSA-37g9-w4hg-h9qr)
+is High (CVSS 3.1: 7.5): a connected malicious WebSocket peer can flood Ping
+frames while not reading automatic Pong responses, exhausting process memory.
+Affected ranges are `<5.2.8`, `>=6.0.0 <6.2.7`, `>=7.0.0 <7.5.14` and
+`>=8.0.0 <8.23.0`; fixes start at 5.2.8, 6.2.7, 7.5.14 and 8.23.0 respectively.
+No exploit payload was run.
+
+The locked paths are Inspector → ink → ws and Switch → pi-ai → Google GenAI / OpenAI
+→ ws. These are development dependencies: ink's devtools and the provider SDKs
+contain WebSocket client paths, so stdio use alone is not a blanket exemption.
+The audit does not establish that these optional paths were activated or that an
+attacker-controlled peer was reachable. The product MCP entrypoint uses stdio;
+the HTTP API uses Node HTTP, not ws. Production-only installation excludes ws.
+
+On Linux x86_64, Node 26.13.1 / npm 10.9.10, clean `npm ci` before this update
+reported one High finding; production-only audit reported zero. After the update,
+clean `npm ci` and `npm ci --ignore-scripts` plus full and production-only audits
+reported zero vulnerabilities. Scoped build, type, reader/composition, HTTP,
+Switch and MCP source/built/actual-pack checks cover this dependency update, not
+the full product acceptance suite. `cross-spawn` remains 7.1.2; `koffi` remains
+pinned at 3.4.0. The prior macOS 27.2 arm64 safe-reader evidence belongs to
+revision `ec7e9b1d6fde6377f26f8e7c288fd1f9f6eec8fc`; this development-only JavaScript
+dependency update was not rerun on a Mac and does not change the native reader.
+
 ### macOS local MCP installation
 
 Install Git and a supported Node.js with npm on the Mac where your MCP host will
