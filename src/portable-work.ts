@@ -16,6 +16,7 @@ import { brainstormSeedRoot } from './brainstorm-seed.ts'
 import { methodLibraryRoot } from './method-library.ts'
 import { assertPerformedEffort, authorizeManagedEffort, brainstormEffortDeclaration, currentManagedEffortAccess, resolveManagedEffort, type ManagedEffortAuthorization, type ResolvedEffort } from './managed-effort.ts'
 import { ExchangeAction, transitionExchange, type Exchange } from './portable-exchange.ts'
+import { CartridgeCheck, SelectedMaterial, ProposedAction, cartridgeOf, evaluateAction, selectMaterial } from './cartridge-capabilities.ts'
 
 const text = z.string().refine(s => !!s.trim() && !s.includes('\0'), 'Nonblank text without NUL is required.')
 const id = z.number().int().positive().max(Number.MAX_SAFE_INTEGER)
@@ -25,7 +26,8 @@ const mutation = { ...target, requestId: text, revision, actor: BrainstormActor 
 const selection = { config: text.optional(), override: text.optional() }
 export const CapturePortableInput = z.object({ requestId: text, actor: BrainstormActor, source: text, title: text.optional(), objective: text.optional(), component: text, ...selection }).strict()
 export const InspectPortableInput = z.object(target).strict()
-export const PreparePortableInput = z.object({ ...mutation, context: z.string().refine(s => !s.includes('\0')).optional(), outputLength: text.optional(), effort: z.unknown().optional() }).strict()
+export const PreparePortableInput = z.object({ ...mutation, context: z.string().refine(s => !s.includes('\0')).optional(), outputLength: text.optional(), effort: z.unknown().optional(), materialIds: z.array(text).optional() }).strict()
+export const CheckPortableInput = z.object({ ...mutation, handoffId: text, action: ProposedAction }).strict()
 export const PortableResult = z.object({ artifact: text, sources: z.array(text), decisions: z.array(text), unknowns: z.array(text), contribution: z.unknown().optional(), performedEffort: text, performedWork: text.optional() }).strict()
 export const RecordPortableInput = z.object({ ...mutation, handoffId: text, result: PortableResult }).strict()
 export const ExchangePortableInput = z.object({ ...mutation, handoffId: text, action: ExchangeAction }).strict()
@@ -47,6 +49,7 @@ export interface PortableHandoff {
 	/** Historical handoffs remain byte-exact and need no recipe migration. */
 	readonly recipe?: ResolvedEffort; readonly effortAuthorization?: ManagedEffortAuthorization
 	readonly contributionSchema: Readonly<Record<string, unknown>> | null
+	readonly selectedMaterial?: ReadonlyArray<z.infer<typeof SelectedMaterial>>
 	readonly framing: string
 }
 export interface PortableRecordedResult {
@@ -60,6 +63,7 @@ export interface PortableState {
 	readonly handoffs: ReadonlyArray<PortableHandoff>; readonly results: ReadonlyArray<PortableRecordedResult>
 	readonly candidates: ReadonlyArray<number>
 	readonly exchanges?: Readonly<Record<string, Exchange>>
+	readonly checks?: ReadonlyArray<z.infer<typeof CartridgeCheck>>
 }
 type PortableItem = Item & { readonly portable: PortableState }
 const recovery = [{ run: 'inspect_work', why: 'Inspect saved work before revising intent. Recover uncertain outcomes using the original requestId and exact body; never automatically choose a new ID.' }]
@@ -134,7 +138,7 @@ function mutable(item: PortableItem): void {
 		throw fail('Only open, unblocked, quiescent external work can change.', { itemId: item.id, status: item.status })
 	}
 }
-function snapshot(item: PortableItem) {
+function snapshot(item: PortableItem, fullMaterial = false) {
 	const nodes = leaves(item.portable.selection.root), next = nodes[item.portable.results.length]
 	const pending = item.portable.handoffs.find(handoff => !item.portable.results.some(result => result.handoffId === handoff.id))
 	const exchange = pending && item.portable.exchanges?.[pending.id]
@@ -145,9 +149,11 @@ function snapshot(item: PortableItem) {
 		}).join(', ')}`
 		: exchange?.status === 'waiting-confirmation' ? `Recipient ${exchange.recipient.label} must confirm understanding of saved answers` : undefined
 	return { itemId: item.id, revision: revisionOf(item), root: item.workspace!, source: item.source, title: item.title, objective: item.objective, status: item.status,
-		portable: item.portable, executionAuthorized: false as const, independentlyVerified: false as const,
+		portable: !fullMaterial && pending?.selectedMaterial !== undefined
+			? { ...item.portable, packages: { ...item.portable.packages, ...pending.packages } } : item.portable,
+		executionAuthorized: false as const, independentlyVerified: false as const,
 		owner: item.execution.owner, activity: 'not-running', nextAction: exchangeAction ?? (pending ? `Recover saved handoff ${pending.id}; no performer is running.` : next ? `Prepare ${next.address}` : 'Inspect recorded contributions; no execution or independent completion is implied.'),
-		resources: ['source', 'handoffs', 'results', 'packages', 'selection', 'exchanges', 'refusals'].map(kind => ({ uri: `madewell://work/items/${item.id}/${kind}`, mimeType: 'application/json' })),
+		resources: ['source', 'handoffs', 'results', 'packages', 'selection', 'exchanges', 'checks', 'refusals'].map(kind => ({ uri: `madewell://work/items/${item.id}/${kind}`, mimeType: 'application/json' })),
 	}
 }
 type Snapshot = ReturnType<typeof snapshot>
@@ -195,7 +201,8 @@ function pin(selection: CompositionInspection, root: string): PortableState['pac
 		discoveryAncestry(node, prior.get(node.address)!)
 		const method = node.method!
 		if (method.kind !== 'skill') continue
-		if (Object.keys(method.args).some(key => key !== 'effort' && key !== 'effortRecipes')) throw fail('Unsupported method arguments were not reinterpreted as effort.', { address: node.address, args: method.args })
+		if (Object.keys(method.args).some(key => key !== 'effort' && key !== 'effortRecipes' && key !== 'cartridge')) throw fail('Unsupported method arguments were not reinterpreted as effort.', { address: node.address, args: method.args })
+		cartridgeOf(node)
 		for (const pkg of [method.package, ...(method.companions ?? [])]) {
 			// Only caller-owned material and the two distribution-owned roots are granted.
 			const grant = [root, brainstormSeedRoot, methodLibraryRoot].find(grant => pkg.origin === grant || pkg.origin.startsWith(grant.endsWith('/') ? grant : grant + '/'))
@@ -209,6 +216,7 @@ function pin(selection: CompositionInspection, root: string): PortableState['pac
 				catch { return { ...file, encoding: 'base64' as const, content: bytes.toString('base64') } }
 			})
 		}
+		selectMaterial(node, packages)
 	}
 	return packages
 }
@@ -296,7 +304,7 @@ function operations(root: string) {
 	})
 	const inspect = Effect.fn('mw.inspectPortableWork')(function*(input: unknown) {
 		const i = yield* attempt(() => decode(InspectPortableInput, input)), store = yield* Store
-		return yield* attempt(() => snapshot(scoped(store, root, i.itemId)))
+		return yield* attempt(() => snapshot(scoped(store, root, i.itemId), true))
 	})
 	const prepare = Effect.fn('mw.preparePortableWork')(function*(input: unknown) {
 		const i = yield* attempt(() => decode(PreparePortableInput, input))
@@ -315,10 +323,15 @@ function operations(root: string) {
 				const discoveryJob = discoveryContracts[node.output], priorResults = scopedResults(saved, node)
 				discoveryAncestry(node, priorResults)
 				const predecessorHandoffs = new Set(priorResults.map(result => result.handoffId))
+				const selectedMaterial = selectMaterial(node, saved.packages, i.materialIds)
+				const selectedPaths = new Set(selectedMaterial?.map(material => material.path))
 				const handoff: PortableHandoff = { id: randomUUID(), at, actor: i.actor, node, source: item.source, context: i.context ?? null,
 					priorInputs: saved.handoffs.flatMap(h => !predecessorHandoffs.has(h.id) || h.context === null ? [] : [{ handoffId: h.id, actor: h.actor, context: h.context }]), priorResults,
 					priorExchanges: Object.values(saved.exchanges ?? {}).filter(exchange => predecessorHandoffs.has(exchange.handoffId)),
-					packages: Object.fromEntries(selected.map(pkg => [pkg.identity, saved.packages[pkg.identity]!])),
+					packages: Object.fromEntries(selected.map(pkg => [pkg.identity, saved.packages[pkg.identity]!.filter(file =>
+						selectedMaterial === undefined || pkg.identity !== (method.kind === 'skill' ? method.package.identity : '')
+						|| file.path === 'SKILL.md' || selectedPaths.has(file.path))])),
+					...(selectedMaterial === undefined ? {} : { selectedMaterial }),
 					requestedEffort: i.effort === undefined ? null : i.effort, effectiveEffort: recipe.effective, recipe, effortAuthorization,
 					outputLength: i.outputLength ?? saved.handoffs.findLast(h => predecessorHandoffs.has(h.id))?.outputLength ?? null,
 					contributionSchema: discoveryJob ? discoveryContributionShape(discoveryJob, { handoff: true }) : null,
@@ -342,6 +355,21 @@ function operations(root: string) {
 				return { ...item, portable: { ...saved, exchanges: { ...saved.exchanges, [handoff.id]: exchange } }, updated: at }
 			}) as PortableItem
 			return { ...snapshot(item), exchange: item.portable.exchanges![i.handoffId]! }
+		}))
+	})
+	const check = Effect.fn('mw.checkPortableAction')(function*(input: unknown) {
+		const i = yield* attempt(() => decode(CheckPortableInput, input))
+		yield* assertWritable()
+		const store = yield* Store, at = new Date(yield* Clock.currentTimeMillis).toISOString()
+		return yield* attempt(() => request(store, root, i.requestId, 'check_work', i.itemId, i, at, () => {
+			const item = store.transition(i.itemId, i.revision, 'portable-checked', { input: i }, current => {
+				const item = current as PortableItem; mutable(item)
+				const saved = item.portable, handoff = saved.handoffs.at(-1)
+				if (!handoff || handoff.id !== i.handoffId || saved.results.some(r => r.handoffId === handoff.id)) throw fail('Check must name the current unrecorded handoff.', { handoffId: i.handoffId })
+				const check = { id: randomUUID(), handoffId: handoff.id, actor: i.actor, at, evaluation: evaluateAction(handoff.node, i.action) }
+				return { ...item, portable: { ...saved, checks: [...saved.checks ?? [], check] }, updated: at }
+			}) as PortableItem
+			return { ...snapshot(item), check: item.portable.checks!.at(-1)! }
 		}))
 	})
 	const record = Effect.fn('mw.recordPortableWork')(function*(input: unknown) {
@@ -417,16 +445,17 @@ function operations(root: string) {
 		}))
 	})
 	const readResource = Effect.fn('mw.readPortableResource')(function*(uri: string) {
-		const match = /^madewell:\/\/work\/items\/([1-9][0-9]*)\/(source|handoffs|results|packages|selection|exchanges|refusals)$/.exec(uri)
+		const match = /^madewell:\/\/work\/items\/([1-9][0-9]*)\/(source|handoffs|results|packages|selection|exchanges|checks|refusals)$/.exec(uri)
 		if (!match) return yield* Effect.fail(fail('Unknown saved work resource.', { uri }))
 		const store = yield* Store
 		return yield* attempt(() => {
 			const item = scoped(store, root, decode(InspectPortableInput, { itemId: Number(match[1]) }).itemId), kind = match[2]!
 			if (kind === 'refusals') return { itemId: item.id, refusals: store.events(item.id).filter(event => event.kind === 'portable-refused').map(({ seq, at, data }) => ({ seq, at, data })) }
+			if (kind === 'checks') return { itemId: item.id, checks: item.portable.checks ?? [] }
 			return { itemId: item.id, [kind]: kind === 'source' ? item.source : kind === 'exchanges' ? item.portable.exchanges ?? {} : item.portable[kind as keyof PortableState] }
 		})
 	})
-	return { capture, inspect, prepare, exchange, record, preview: previewSelection, promote, replace, readResource }
+	return { capture, inspect, prepare, exchange, check, record, preview: previewSelection, promote, replace, readResource }
 }
 export class PortableWork extends Context.Service<PortableWork, ReturnType<typeof operations>>()('madewell/PortableWork') {}
 export const portableWorkLayer = (configuration: { readonly root: string }) => Layer.effect(PortableWork, attempt(() => operations(validateGrantedRoot(configuration.root))))

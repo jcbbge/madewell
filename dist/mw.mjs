@@ -1007,14 +1007,14 @@ var require_foldFlowLines = __commonJS({
     var FOLD_FLOW = "flow";
     var FOLD_BLOCK = "block";
     var FOLD_QUOTED = "quoted";
-    function foldFlowLines(text4, indent, mode = "flow", { indentAtStart, lineWidth = 80, minContentWidth = 20, onFold, onOverflow } = {}) {
+    function foldFlowLines(text5, indent, mode = "flow", { indentAtStart, lineWidth = 80, minContentWidth = 20, onFold, onOverflow } = {}) {
       if (!lineWidth || lineWidth < 0)
-        return text4;
+        return text5;
       if (lineWidth < minContentWidth)
         minContentWidth = 0;
       const endStep = Math.max(1 + minContentWidth, 1 + lineWidth - indent.length);
-      if (text4.length <= endStep)
-        return text4;
+      if (text5.length <= endStep)
+        return text5;
       const folds = [];
       const escapedFolds = {};
       let end2 = lineWidth - indent.length;
@@ -1031,14 +1031,14 @@ var require_foldFlowLines = __commonJS({
       let escStart = -1;
       let escEnd = -1;
       if (mode === FOLD_BLOCK) {
-        i = consumeMoreIndentedLines(text4, i, indent.length);
+        i = consumeMoreIndentedLines(text5, i, indent.length);
         if (i !== -1)
           end2 = i + endStep;
       }
-      for (let ch; ch = text4[i += 1]; ) {
+      for (let ch; ch = text5[i += 1]; ) {
         if (mode === FOLD_QUOTED && ch === "\\") {
           escStart = i;
-          switch (text4[i + 1]) {
+          switch (text5[i + 1]) {
             case "x":
               i += 3;
               break;
@@ -1055,12 +1055,12 @@ var require_foldFlowLines = __commonJS({
         }
         if (ch === "\n") {
           if (mode === FOLD_BLOCK)
-            i = consumeMoreIndentedLines(text4, i, indent.length);
+            i = consumeMoreIndentedLines(text5, i, indent.length);
           end2 = i + indent.length + endStep;
           split = void 0;
         } else {
           if (ch === " " && prev && prev !== " " && prev !== "\n" && prev !== "	") {
-            const next = text4[i + 1];
+            const next = text5[i + 1];
             if (next && next !== " " && next !== "\n" && next !== "	")
               split = i;
           }
@@ -1072,12 +1072,12 @@ var require_foldFlowLines = __commonJS({
             } else if (mode === FOLD_QUOTED) {
               while (prev === " " || prev === "	") {
                 prev = ch;
-                ch = text4[i += 1];
+                ch = text5[i += 1];
                 overflow = true;
               }
               const j = i > escEnd + 1 ? i - 2 : escStart - 1;
               if (escapedFolds[j])
-                return text4;
+                return text5;
               folds.push(j);
               escapedFolds[j] = true;
               end2 = j + endStep;
@@ -1092,39 +1092,39 @@ var require_foldFlowLines = __commonJS({
       if (overflow && onOverflow)
         onOverflow();
       if (folds.length === 0)
-        return text4;
+        return text5;
       if (onFold)
         onFold();
-      let res = text4.slice(0, folds[0]);
+      let res = text5.slice(0, folds[0]);
       for (let i2 = 0; i2 < folds.length; ++i2) {
         const fold = folds[i2];
-        const end3 = folds[i2 + 1] || text4.length;
+        const end3 = folds[i2 + 1] || text5.length;
         if (fold === 0)
           res = `
-${indent}${text4.slice(0, end3)}`;
+${indent}${text5.slice(0, end3)}`;
         else {
           if (mode === FOLD_QUOTED && escapedFolds[fold])
-            res += `${text4[fold]}\\`;
+            res += `${text5[fold]}\\`;
           res += `
-${indent}${text4.slice(fold + 1, end3)}`;
+${indent}${text5.slice(fold + 1, end3)}`;
         }
       }
       return res;
     }
-    function consumeMoreIndentedLines(text4, i, indent) {
+    function consumeMoreIndentedLines(text5, i, indent) {
       let end2 = i;
       let start = i + 1;
-      let ch = text4[start];
+      let ch = text5[start];
       while (ch === " " || ch === "	") {
         if (i < start + indent) {
-          ch = text4[++i];
+          ch = text5[++i];
         } else {
           do {
-            ch = text4[++i];
+            ch = text5[++i];
           } while (ch && ch !== "\n");
           end2 = i;
           start = i + 1;
-          ch = text4[start];
+          ch = text5[start];
         }
       }
       return end2;
@@ -7372,7 +7372,7 @@ var require_dist = __commonJS({
 
 // src/cli.ts
 import { existsSync as existsSync3, readFileSync as readFileSync14, readdirSync as readdirSync5, rmSync as rmSync5, statSync as statSync4, writeFileSync as writeFileSync5 } from "node:fs";
-import { dirname as dirname11, join as join10, resolve as resolve13 } from "node:path";
+import { dirname as dirname11, join as join10, resolve as resolve14 } from "node:path";
 import { constants as osConstants } from "node:os";
 import { fileURLToPath as fileURLToPath4 } from "node:url";
 import { spawn as spawn3 } from "node:child_process";
@@ -12421,8 +12421,8 @@ var runPromiseExitWith = (context3) => {
   const runFork3 = runForkWith(context3);
   return (effect2, options) => {
     const fiber3 = runFork3(effect2, options);
-    return new Promise((resolve14) => {
-      fiber3.addObserver((exit3) => resolve14(exit3));
+    return new Promise((resolve15) => {
+      fiber3.addObserver((exit3) => resolve15(exit3));
     });
   };
 };
@@ -20675,10 +20675,10 @@ var InterpretedEntry = class {
 var CompilerEntry = class extends InterpretedEntry {
   compiled;
   resolve;
-  constructor(ast, compiled, resolve14) {
+  constructor(ast, compiled, resolve15) {
     super(ast);
     this.compiled = compiled;
-    this.resolve = resolve14;
+    this.resolve = resolve15;
   }
   save(key2, value4) {
     Object.defineProperty(this, key2, {
@@ -20727,8 +20727,8 @@ function withDecode(fastDecode, decodeEffect3) {
     return (detailed ??= decodeEffect3())(input2, options);
   };
 }
-function lazyParser(resolve14, ast, operation2) {
-  const entry = resolve14(ast);
+function lazyParser(resolve15, ast, operation2) {
+  const entry = resolve15(ast);
   if (entry.compiled === void 0 || Object.hasOwn(entry, operation2)) {
     return entry[operation2];
   }
@@ -22677,9 +22677,9 @@ function toStandardSchemaV1(self, options) {
     if (exit3) {
       return makeStandardResult(exit3);
     }
-    return new Promise((resolve14) => {
+    return new Promise((resolve15) => {
       fiber3.addObserver((exit4) => {
-        resolve14(makeStandardResult(exit4));
+        resolve15(makeStandardResult(exit4));
       });
     });
   };
@@ -22964,8 +22964,8 @@ function stringTreeToXml(value4, options) {
   const lines2 = [];
   recur2(rootName, value4, 0);
   return lines2.join(pretty2 ? "\n" : "");
-  function push(depth, text4) {
-    lines2.push(pretty2 ? indent.repeat(depth) + text4 : text4);
+  function push(depth, text5) {
+    lines2.push(pretty2 ? indent.repeat(depth) + text5 : text5);
   }
   function recur2(tagName, node2, depth, originalNameForMeta) {
     const {
@@ -24515,8 +24515,8 @@ var quote = (value4) => {
   return out + '"';
 };
 var nameSpecials = [34, 36, 40, 41, 59, 64];
-var formatName = (text4) => {
-  const bytes3 = encoder3.encode(text4);
+var formatName = (text5) => {
+  const bytes3 = encoder3.encode(text5);
   let out = "";
   for (let i = 0; i < bytes3.length; i++) {
     const byte = bytes3[i];
@@ -29726,7 +29726,7 @@ var laneOf = (pack) => {
 };
 var stepOf = (lane, job) => job === "arbitrate" && lane.pack.runtime !== "functions" ? lane.arbiter : [...lane.discovery, ...lane.delivery].find((s) => s.job === job) ?? { job, cartridge: job, loop: "delivery", profile: job, duty: "", receives: [] };
 var loadPack = (path) => Effect_exports.gen(function* () {
-  const text4 = yield* Effect_exports.try({
+  const text5 = yield* Effect_exports.try({
     try: () => readFileSync(path, "utf8"),
     catch: (e) => new MadeWellError({ code: "cartridges_unreadable", message: `Cannot read the cartridge pack ${path}.`, context: { path, reason: String(e) }, next: [{ run: `ls -l ${path}`, why: "check the file exists and is readable" }, { run: "mw cartridges", why: "print the default pack to start one from" }] })
   });
@@ -29737,7 +29737,7 @@ var loadPack = (path) => Effect_exports.gen(function* () {
     cause: 'A pack is {name, runtime?, version?, brief?, discovery: [cartridge], delivery: [cartridge]}. Each cartridge has steps. Historical software packs remain read-only. runtime "functions" has no required nodes: use agent profiles, trusted commands, or nested children with input/output contracts.',
     next: [{ run: `$EDITOR ${path}`, why: "fix each problem in context.problems" }, { run: "mw cartridges", why: "compare with the unspecified inert lane" }]
   });
-  const json3 = yield* Effect_exports.try({ try: () => JSON.parse(text4), catch: (e) => invalid5([`It is not valid JSON: ${String(e)}`]) });
+  const json3 = yield* Effect_exports.try({ try: () => JSON.parse(text5), catch: (e) => invalid5([`It is not valid JSON: ${String(e)}`]) });
   const pack = yield* Schema_exports.decodeUnknownEffect(Pack)(json3).pipe(Effect_exports.mapError((e) => invalid5([String(e)])));
   const problems = problemsOf(pack);
   if (problems.length) return yield* invalid5(problems);
@@ -29888,15 +29888,15 @@ function validate3(lane, job, output2, plan, tracked, autonomous = false, conven
   if (lane.pack.runtime !== "functions" && job === "discover") {
     const report = lastJson(output2);
     if (!Array.isArray(report?.items)) return { ok: false, reason: 'The answer did not end with {"items": [...]}.' };
-    const text4 = (v) => typeof v === "string" ? v.trim() : "";
+    const text5 = (v) => typeof v === "string" ? v.trim() : "";
     const all4 = report.items;
-    const kept = all4.flatMap((i, n) => text4(i?.title) && text4(i?.objective) ? [n] : []);
+    const kept = all4.flatMap((i, n) => text5(i?.title) && text5(i?.objective) ? [n] : []);
     const items = kept.map((n, k) => {
       const i = all4[n];
       const after = [...new Set((Array.isArray(i.after) ? i.after : []).map((p) => kept.indexOf(Number(p) - 1)).filter((m) => m >= 0 && m < k))].map((m) => m + 1);
-      return { title: text4(i.title), objective: text4(i.objective), text: text4(i.text), kind: i.kind === "fix" || i.kind === "chore" ? i.kind : "feature", conditions: i.conditions ?? [{ id: "A1", text: text4(i.objective) }], ...after.length ? { after } : {} };
+      return { title: text5(i.title), objective: text5(i.objective), text: text5(i.text), kind: i.kind === "fix" || i.kind === "chore" ? i.kind : "feature", conditions: i.conditions ?? [{ id: "A1", text: text5(i.objective) }], ...after.length ? { after } : {} };
     });
-    const dropped = all4.flatMap((i, n) => kept.includes(n) ? [] : [{ position: n + 1, missing: ["title", "objective"].filter((key2) => !text4(i?.[key2])) }]);
+    const dropped = all4.flatMap((i, n) => kept.includes(n) ? [] : [{ position: n + 1, missing: ["title", "objective"].filter((key2) => !text5(i?.[key2])) }]);
     return { ok: true, value: { items }, ...dropped.length ? { dropped } : {} };
   }
   if (lane.pack.runtime !== "functions" && job === "verify") return { ok: false, reason: "verify is Made Well's own code, not an agent job." };
@@ -29969,11 +29969,11 @@ function route(lane, job, value4, corrections) {
   const i = steps.findIndex((s) => s.job === job);
   return { to: "next", job: steps[i + 1].job };
 }
-function lastJson(text4) {
-  text4 = text4.replace(/\s*```\s*$/, "");
-  for (let start = text4.lastIndexOf("{"); start !== -1; start = start === 0 ? -1 : text4.lastIndexOf("{", start - 1)) {
+function lastJson(text5) {
+  text5 = text5.replace(/\s*```\s*$/, "");
+  for (let start = text5.lastIndexOf("{"); start !== -1; start = start === 0 ? -1 : text5.lastIndexOf("{", start - 1)) {
     try {
-      const value4 = JSON.parse(text4.slice(start).trim());
+      const value4 = JSON.parse(text5.slice(start).trim());
       if (value4 && typeof value4 === "object" && !Array.isArray(value4)) return value4;
     } catch {
     }
@@ -30189,11 +30189,11 @@ function gateRule(gate) {
 }
 function rumenRules(project, job) {
   const gates = [];
-  const conventions = [...new Set(project?.conventions ?? [])].map((text4) => ({
-    id: `convention:${hash2(text4)}`,
+  const conventions = [...new Set(project?.conventions ?? [])].map((text5) => ({
+    id: `convention:${hash2(text5)}`,
     kind: "judge",
-    text: text4,
-    definitionHash: hash2({ kind: "judge", text: text4 }),
+    text: text5,
+    definitionHash: hash2({ kind: "judge", text: text5 }),
     evidenceOwner: "independent-review"
   }));
   const guidance = (project?.rumen ?? []).filter((rule) => rule.jobs === void 0 || rule.jobs.includes(job)).map((rule) => ({
@@ -30475,11 +30475,11 @@ function buildAnswerHistory(events2, job) {
   const raw = /* @__PURE__ */ new Map();
   const pending = /* @__PURE__ */ new Map();
   const forms = /* @__PURE__ */ new Map();
-  const remember = (text4, ids) => {
-    if (!text4 || !ids.length) return;
-    const refs2 = forms.get(text4) ?? /* @__PURE__ */ new Set();
+  const remember = (text5, ids) => {
+    if (!text5 || !ids.length) return;
+    const refs2 = forms.get(text5) ?? /* @__PURE__ */ new Set();
     for (const id2 of ids) refs2.add(id2);
-    forms.set(text4, refs2);
+    forms.set(text5, refs2);
   };
   for (const e of [...events2].sort((a, b) => a.seq - b.seq)) {
     const source2 = String(e.data.job ?? "");
@@ -30528,15 +30528,15 @@ ${suffix}`)) fresh2 = fresh2.slice(0, -suffix.length - 2);
     }
   }
   const replacements = [...forms].sort(([a], [b]) => b.length - a.length);
-  const compactText = (text4) => {
+  const compactText = (text5) => {
     for (const [body, ids] of replacements) {
       const reference = answerReference([...ids].map((id2) => canonical2.get(id2)));
-      if (text4 === body) return reference;
+      if (text5 === body) return reference;
       for (const separator of ["\n", ": "]) {
-        if (text4.endsWith(`${separator}${body}`)) return text4.slice(0, -body.length) + reference;
+        if (text5.endsWith(`${separator}${body}`)) return text5.slice(0, -body.length) + reference;
       }
     }
-    return text4;
+    return text5;
   };
   const compactTurns = (value4) => Array.isArray(value4) ? value4.map(
     (turn) => turn && typeof turn === "object" && typeof turn.answer === "string" ? { ...turn, answer: compactText(turn.answer) } : turn
@@ -30561,7 +30561,7 @@ ${suffix}`)) fresh2 = fresh2.slice(0, -suffix.length - 2);
 }
 
 // src/nq-obligations.ts
-var questionKey = (text4) => text4.trim();
+var questionKey = (text5) => text5.trim();
 var isQuestion = (value4) => {
   if (!value4 || typeof value4 !== "object") return false;
   const q = value4;
@@ -30768,8 +30768,8 @@ function currentHandoffOf(store, item) {
     const questionStates = assigned.filter((q) => retained.has(questionKeys.get(q.id))).map((q) => ({ key: questionKeys.get(q.id), resolution: q.resolution, resolutions: q.resolutions.slice(0, 2).map((r) => ({ question: displayPreview(r.question, 240), answerId: displayPreview(r.answerId), canonicalId: r.canonicalId === null ? null : displayPreview(r.canonicalId), resolved: r.resolved, by: displayPreview(r.by), job: r.job === null ? null : displayPreview(r.job), source: r.source ? { item: r.source.item, event: r.source.event, at: displayPreview(r.source.at) } : null, detail })), resolutionsTotal: q.resolutionsTotal, resolutionsOmitted: Math.max(0, q.resolutionsTotal - 2), truncated: q.resolutionsTotal > 2 || q.resolutions.some((r) => Array.from(r.question).length > 240 || [r.answerId, r.canonicalId ?? "", r.by, r.job ?? "", r.source?.at ?? ""].some((v) => Array.from(v).length > 120)) }));
     const inputs = e.inputs.slice(0, 5).map((input2, i) => {
       const o = input2.observation;
-      const text4 = (key2) => o?.[key2] === null || o?.[key2] === void 0 ? null : displayPreview(String(o[key2]));
-      return { key: `i:${i}:${digest([input2.id, o?.event ?? null, input2.declaration?.call ?? null])}`, id: displayPreview(input2.id), state: input2.state, currentAvailability: "unknown", observation: o ? { event: Number(o.event), item: typeof o.item === "number" ? o.item : null, ok: o.ok === true, at: text4("at") ?? "", job: text4("job") ?? "", name: text4("name"), dir: text4("dir") } : null, evidence: o ? evidenceUrl(item.id, "event", Number(o.event)) : detail, truncated: Array.from(input2.id).length > 120 || !!input2.declaration || !!o };
+      const text5 = (key2) => o?.[key2] === null || o?.[key2] === void 0 ? null : displayPreview(String(o[key2]));
+      return { key: `i:${i}:${digest([input2.id, o?.event ?? null, input2.declaration?.call ?? null])}`, id: displayPreview(input2.id), state: input2.state, currentAvailability: "unknown", observation: o ? { event: Number(o.event), item: typeof o.item === "number" ? o.item : null, ok: o.ok === true, at: text5("at") ?? "", job: text5("job") ?? "", name: text5("name"), dir: text5("dir") } : null, evidence: o ? evidenceUrl(item.id, "event", Number(o.event)) : detail, truncated: Array.from(input2.id).length > 120 || !!input2.declaration || !!o };
     });
     return { key: `h:${slot}:${digest(e.id)}`, id: displayPreview(e.id), job: displayPreview(e.job), profile: displayPreview(e.profile), duty: displayPreview(e.duty, 240), dutyTruncated: Array.from(e.duty).length > 240, kind: e.kind, mode: e.mode, exchangeStatus: displayPreview(e.exchangeStatus), round: e.round, questionStates, questionsTotal: assigned.length, questionsOmitted: assigned.length - questionStates.length, unresolvedCount: e.unresolvedCount, expectedOutput: { state: e.expectedOutput.state, detail, pointer: "/data/outputSchema" }, inputs, inputsTotal: e.inputsTotal, inputsOmitted: e.inputsTotal - inputs.length, declarationsKnown: e.declarationsKnown, evidence: { detail, eventSeqs: e.evidence.eventSeqs.slice(-2) }, truncated: e.evidence.eventSeqs.length > 2 || [e.id, e.job, e.profile, e.exchangeStatus].some((v) => Array.from(v).length > 120) || Array.from(e.duty).length > 240 };
   });
@@ -32421,7 +32421,7 @@ var readOnlyStoreLayer = (path = defaultStorePath()) => Layer_exports.effect(Sto
 
 // src/artifact-evidence.ts
 import { createHash as createHash11 } from "node:crypto";
-var contentHash = (text4) => createHash11("sha256").update(text4).digest("hex");
+var contentHash = (text5) => createHash11("sha256").update(text5).digest("hex");
 function savedArtifacts(events2) {
   return events2.filter((e) => e.kind === "artifact-saved").flatMap((e) => {
     const d = e.data;
@@ -32570,12 +32570,12 @@ var observe = (store, item, spec, run2) => Effect_exports.scoped(Effect_exports.
       }
     }
   };
-  const onOutput = (channel, text4) => {
-    note("trace-output", { channel, text: text4 });
+  const onOutput = (channel, text5) => {
+    note("trace-output", { channel, text: text5 });
     lastOutput = clock2.currentTimeMillisUnsafe();
     signal("no-output", false, { idleMs: 0 });
     if (channel !== "stdout") return;
-    const lines2 = (partial2 + text4).split("\n");
+    const lines2 = (partial2 + text5).split("\n");
     partial2 = lines2.pop();
     for (const line of lines2) consume(line);
   };
@@ -33259,7 +33259,7 @@ function buildLaunch(card, access, call, harness = HARNESSES[card.harness]) {
   if (harness.settings) files[settings] = JSON.stringify(Object.fromEntries(Object.entries(harness.settings).map(([k, v]) => [k, v === "{tools}" ? harness.tools[access] : typeof v === "string" ? fill(v, vars) : v])));
   return { command: process.env[`MW_${card.harness.toUpperCase()}`] ?? binary, args: args2, input: fill(harness.stdin ?? "{prompt}", vars), files };
 }
-var events = (text4) => text4.split("\n").flatMap((l) => {
+var events = (text5) => text5.split("\n").flatMap((l) => {
   try {
     const e = JSON.parse(l);
     return e && typeof e === "object" ? [e] : [];
@@ -33275,8 +33275,8 @@ var tokensIn = (harness, line) => {
   return harness.tokens.paths.reduce((sum3, p) => sum3 + (Number(get5(e, p)) || 0), 0);
 };
 var DAYS = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
-function clockToEpoch(text4, now2) {
-  const m = /(?:\b(sun|mon|tue|wed|thu|fri|sat)[a-z]*\.?\s+)?\b(\d{1,2})(?::(\d{2}))?\s*([ap])\.?m\.?(\s*\(UTC\))?/i.exec(text4);
+function clockToEpoch(text5, now2) {
+  const m = /(?:\b(sun|mon|tue|wed|thu|fri|sat)[a-z]*\.?\s+)?\b(\d{1,2})(?::(\d{2}))?\s*([ap])\.?m\.?(\s*\(UTC\))?/i.exec(text5);
   if (!m) return null;
   const [, day, h, min5 = "0", ap, utc] = m;
   const hour = Number(h) % 12 + (ap.toLowerCase() === "p" ? 12 : 0);
@@ -33308,8 +33308,8 @@ function parseRun(harness, stdout, account, now2) {
   const own2 = evs.filter((e) => harness.limit.events?.some((m) => matches(e, m)));
   let limit = null;
   if (!succeeded || answeredLimit) {
-    const text4 = answeredLimit ? output2 : own2.flatMap(strings).find((s) => pattern.test(s));
-    const said = text4 ? pattern.exec(text4) : null;
+    const text5 = answeredLimit ? output2 : own2.flatMap(strings).find((s) => pattern.test(s));
+    const said = text5 ? pattern.exec(text5) : null;
     const signal = harness.limit.signals?.map((s) => ({ s, e: evs.findLast((e) => matches(e, s.when)) })).find((x) => x.e);
     if (said || signal) {
       const machine = signal?.s.resetsAt.map((p) => get5(signal.e, p)).find((v) => typeof v === "number" && Number.isFinite(v));
@@ -33386,12 +33386,12 @@ var Prescriptions = Schema_exports.Struct({
 });
 var DEFAULT_PARALLEL = "resources";
 var loadPrescriptions = (path) => Effect_exports.gen(function* () {
-  const text4 = yield* Effect_exports.try({
+  const text5 = yield* Effect_exports.try({
     try: () => readFileSync9(path, "utf8"),
     catch: (e) => new MadeWellError({ code: "prescriptions_unreadable", message: `Cannot read prescriptions file ${path}.`, context: { path, reason: String(e) }, next: [{ run: `ls -l ${path}`, why: "check the file exists and is readable" }, { run: `MW_PRESCRIPTIONS=<readable prescriptions file> mw run`, why: "point Made Well at a prescriptions file it can read" }] })
   });
   const value4 = yield* Effect_exports.try({
-    try: () => JSON.parse(text4),
+    try: () => JSON.parse(text5),
     catch: (e) => new MadeWellError({ code: "prescriptions_invalid", message: `Prescriptions file ${path} is not valid JSON.`, context: { path, reason: String(e) }, next: [{ run: `node -e "JSON.parse(require('fs').readFileSync('${path}','utf8'))"`, why: "see the exact parse error position" }] })
   });
   const p = yield* Schema_exports.decodeUnknownEffect(Prescriptions)(value4).pipe(
@@ -33777,14 +33777,14 @@ function nextFor(item) {
   if (isTerminal(item)) return [{ run: `mw context ${item.id}`, why: "inspect retained evidence" }];
   return ["progress", "block", ...item.blockers?.some((b) => !b.resolvedAt) ? ["unblock"] : [], ...item.execution?.mode === "external" ? ["complete"] : []].map((op) => ({ run: `mw ${op} ${item.id} --input-file <file>`, why: `Record ${op} on this work` }));
 }
-var answer = Effect_exports.fn("mw.answer")(function* (id2, text4, _cause) {
+var answer = Effect_exports.fn("mw.answer")(function* (id2, text5, _cause) {
   yield* assertWritable();
   const store = yield* Store, item = found(store, id2);
   if (item.hold?.code === "execution_uncertain") return yield* executionRefusal({ ...item, hold: item.hold });
   if (item.hold?.code === "legacy_execution") return yield* ledgerError("not_answerable", "Use the explicit resolution command.", { id: id2, hold: item.hold });
   if (!item.hold) return yield* ledgerError("not_held", "No held question.", { id: id2, status: item.status, job: item.job });
-  const turns = item.exchange?.turns.map((t, i) => i === item.exchange.turns.length - 1 ? { ...t, answer: text4, by: "operator" } : t);
-  return change(store, id2, "nq-answer", { job: item.job, by: "operator", questions: item.exchange?.turns.at(-1)?.questions ?? [], answer: text4 }, (i) => ({ ...i, status: "queued", hold: void 0, ...i.exchange ? { exchange: { ...i.exchange, status: "awaiting-receiver", turns } } : {}, steer: text4 }));
+  const turns = item.exchange?.turns.map((t, i) => i === item.exchange.turns.length - 1 ? { ...t, answer: text5, by: "operator" } : t);
+  return change(store, id2, "nq-answer", { job: item.job, by: "operator", questions: item.exchange?.turns.at(-1)?.questions ?? [], answer: text5 }, (i) => ({ ...i, status: "queued", hold: void 0, ...i.exchange ? { exchange: { ...i.exchange, status: "awaiting-receiver", turns } } : {}, steer: text5 }));
 });
 var promote = Effect_exports.fn("mw.promote")(function* (discovery2, ids = []) {
   yield* assertWritable();
@@ -34004,7 +34004,7 @@ var exportItem = Effect_exports.fn("mw.export")(function* (store, id2, dir) {
         mkdirSync4(folder, { recursive: true });
         const { system, prompt, output: output2, raw, tools, flags, ...meta3 } = c;
         const files = [["call.json", JSON.stringify(meta3, null, 2)], ["brief.txt", system], ["packet.txt", prompt], ["answer.txt", output2 ?? ""], ["raw.jsonl", raw ?? ""], ["tools.json", JSON.stringify(tools, null, 2)], ["flags.json", JSON.stringify(flags, null, 2)]];
-        for (const [name, text4] of files) writeFileSync3(join8(folder, name), text4);
+        for (const [name, text5] of files) writeFileSync3(join8(folder, name), text5);
       });
     },
     catch: (e) => e instanceof MadeWellError ? e : new MadeWellError({ code: "export_failed", message: `Cannot write the export of item #${id2} to ${dir}.`, context: { id: id2, dir, reason: String(e) }, next: [{ run: `mw export ${id2} --out <writable dir>`, why: "export somewhere writable" }] })
@@ -34431,15 +34431,15 @@ var messagesOf = (item, events2, store, exact = false) => {
   const messages = [{ id: `source:${item.id}`, at: item.created, role: "operator", kind: "source", text: item.source, event: events2.find((e) => e.kind === "created")?.seq ?? null }];
   if (!["1", "2"].includes(item.pack?.contracts?.handoff ?? "")) {
     const questions = workQuestions(store, item);
-    const linked = ancestryEvents(store, item).filter((e) => e.item !== item.id && (!e.data.track || e.data.track === "main") && questions.some((q) => Array.isArray(e.data.questionIds) && e.data.questionIds.includes(q.id) || Array.isArray(e.data.questions) && e.data.questions.some((text4) => typeof text4 === "string" && questionKey(text4) === questionKey(q.text))));
+    const linked = ancestryEvents(store, item).filter((e) => e.item !== item.id && (!e.data.track || e.data.track === "main") && questions.some((q) => Array.isArray(e.data.questionIds) && e.data.questionIds.includes(q.id) || Array.isArray(e.data.questions) && e.data.questions.some((text5) => typeof text5 === "string" && questionKey(text5) === questionKey(q.text))));
     events2 = [...events2, ...linked].sort((a, b) => a.seq - b.seq);
   }
   for (const e of events2) {
     if (e.kind === "nq-question" && Array.isArray(e.data.questions)) messages.push({ id: `event:${e.seq}`, at: e.at, role: String(e.data.receiver ?? "unknown"), kind: "question", text: e.data.questions.map(String).join("\n"), event: e.seq });
-    const text4 = e.data.answer ?? (e.kind === "ruling" && typeof e.data.prerequisite === "number" ? store.get(e.data.prerequisite)?.objective : void 0);
-    if (["nq-answer", "nq-corrected", "steered", "ruling", "nq-decided", "nq-reused"].includes(e.kind) && (typeof text4 === "string" || e.kind === "nq-reused")) {
+    const text5 = e.data.answer ?? (e.kind === "ruling" && typeof e.data.prerequisite === "number" ? store.get(e.data.prerequisite)?.objective : void 0);
+    if (["nq-answer", "nq-corrected", "steered", "ruling", "nq-decided", "nq-reused"].includes(e.kind) && (typeof text5 === "string" || e.kind === "nq-reused")) {
       const references = messageReferencesOf(store, item, e), role = String(e.data.originator ?? e.data.by ?? "unknown");
-      messages.push({ id: `event:${e.seq}`, at: e.at, role, actor: { role, job: typeof e.data.job === "string" ? e.data.job : null }, kind: e.kind === "nq-decided" ? "decision" : e.kind === "nq-reused" ? "reuse" : "answer", text: e.kind === "nq-reused" ? "Reused answer" + (references.length ? ": " + references.slice(0, 5).map((r) => r.answerId).join(", ") : " (target unknown)") : String(text4), event: e.seq, references: exact ? references : references.slice(0, 5).map((r) => ({ ...r, question: displayPreview(r.question, 240) })), referencesTotal: references.length, referencesOmitted: exact ? 0 : Math.max(0, references.length - 5), evidence: evidenceUrl(item.id, "event", e.seq) });
+      messages.push({ id: `event:${e.seq}`, at: e.at, role, actor: { role, job: typeof e.data.job === "string" ? e.data.job : null }, kind: e.kind === "nq-decided" ? "decision" : e.kind === "nq-reused" ? "reuse" : "answer", text: e.kind === "nq-reused" ? "Reused answer" + (references.length ? ": " + references.slice(0, 5).map((r) => r.answerId).join(", ") : " (target unknown)") : String(text5), event: e.seq, references: exact ? references : references.slice(0, 5).map((r) => ({ ...r, question: displayPreview(r.question, 240) })), referencesTotal: references.length, referencesOmitted: exact ? 0 : Math.max(0, references.length - 5), evidence: evidenceUrl(item.id, "event", e.seq) });
     }
   }
   return messages;
@@ -34650,7 +34650,7 @@ var OPENAPI = {
   },
   components: { schemas: API_SCHEMAS, securitySchemes: { csrf: { type: "apiKey", in: "header", name: "X-MW-CSRF", description: "Read /api/v1/session from the same origin. Token rotates on server restart; it is CSRF protection, not user authentication." } } }
 };
-var readBody = (req) => new Promise((resolve14, reject) => {
+var readBody = (req) => new Promise((resolve15, reject) => {
   let size7 = 0;
   const chunks = [];
   const timer = setTimeout(() => finish(fail9(408, "body_timeout", "Request body did not arrive within 10 seconds.")), 1e4);
@@ -34663,7 +34663,7 @@ var readBody = (req) => new Promise((resolve14, reject) => {
     if (error62) {
       req.resume();
       reject(error62);
-    } else resolve14(value4);
+    } else resolve15(value4);
   };
   const broken = () => finish(fail9(400, "body_interrupted", "Request body was interrupted; retry the same request ID and exact input."));
   const data = (chunk) => {
@@ -39932,7 +39932,7 @@ var recursive = /* @__PURE__ */ new WeakMap();
 var NONE = 0;
 var ASSUMED = 1;
 var PROVEN = 2;
-function isRecursive(inst, stack, resolve14) {
+function isRecursive(inst, stack, resolve15) {
   const cached4 = recursive.get(inst);
   if (cached4 !== void 0)
     return cached4 ? PROVEN : NONE;
@@ -39942,7 +39942,7 @@ function isRecursive(inst, stack, resolve14) {
   let result3 = NONE;
   const check3 = (child) => {
     if (result3 !== PROVEN && child?._zod) {
-      const answer2 = isRecursive(child, stack, resolve14);
+      const answer2 = isRecursive(child, stack, resolve15);
       if (answer2 > result3)
         result3 = answer2;
     }
@@ -39953,7 +39953,7 @@ function isRecursive(inst, stack, resolve14) {
       const desc = Object.getOwnPropertyDescriptor(sh, key2);
       if (spread && !desc.enumerable)
         continue;
-      const child = desc.get ? ASSUMED : desc.value?._zod ? isRecursive(desc.value, stack, resolve14) : NONE;
+      const child = desc.get ? ASSUMED : desc.value?._zod ? isRecursive(desc.value, stack, resolve15) : NONE;
       if (child > answer2)
         answer2 = child;
     }
@@ -40017,7 +40017,7 @@ function isRecursive(inst, stack, resolve14) {
       break;
     // `$ZodLazy` caches its inner on the def, so a resolved edge is followed exactly
     case "lazy": {
-      const inner = def._cachedInner ?? (resolve14 ? inst._zod.innerType : void 0);
+      const inner = def._cachedInner ?? (resolve15 ? inst._zod.innerType : void 0);
       merge5(inner ? isRecursive(inner, stack, false) : ASSUMED);
       break;
     }
@@ -44215,8 +44215,8 @@ function ko_default() {
 }
 
 // node_modules/zod/v4/locales/lt.js
-var capitalizeFirstCharacter = (text4) => {
-  return text4.charAt(0).toUpperCase() + text4.slice(1);
+var capitalizeFirstCharacter = (text5) => {
+  return text5.charAt(0).toUpperCase() + text5.slice(1);
 };
 function getUnitTypeFromNumber(number6) {
   const abs2 = Math.abs(number6);
@@ -55321,12 +55321,40 @@ var inspectComposition = Effect_exports.fn("mw.inspectComposition")(function* (o
   }) });
 });
 
+// src/cartridge-registry.ts
+import { resolve as resolve11 } from "node:path";
+var text4 = external_exports.string().refine((s) => !!s.trim() && !s.includes("\0"));
+var relativePath = text4.refine((s) => !s.includes("\\") && !s.includes(":") && s.split("/").every((p) => !!p && p !== "." && p !== ".."));
+var CartridgeRegistry = external_exports.object({ version: external_exports.literal(1), packs: external_exports.array(external_exports.object({
+  id: text4,
+  version: text4,
+  domain: text4,
+  description: text4,
+  config: relativePath,
+  contracts: external_exports.array(external_exports.object({ component: text4, input: text4, output: text4 }).strict()).nonempty(),
+  capabilities: external_exports.array(external_exports.enum(["context", "deterministic-check", "process-gate"])),
+  provenance: external_exports.object({ status: external_exports.enum(["local-authored", "upstream-pinned", "unresolved"]), source: text4, revision: text4.optional() }).strict()
+}).strict()).refine((packs) => new Set(packs.map((p) => p.id)).size === packs.length) }).strict();
+var inspectCartridgeRegistry = Effect_exports.fn("mw.inspectCartridgeRegistry")(function* (options) {
+  return yield* Effect_exports.try({ try: () => {
+    const root = validateGrantedRoot(resolve11(options.root));
+    const value4 = CartridgeRegistry.parse(JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(readGrantedFile(root, resolve11(root, options.registry)))));
+    for (const pack of value4.packs) readGrantedFile(root, resolve11(root, pack.config));
+    return { ...value4, root, installed: false, executionAuthorized: false, validation: "metadata-and-local-presence-only" };
+  }, catch: (cause) => cause instanceof MadeWellError ? cause : new MadeWellError({
+    code: "portable_invalid",
+    message: "Invalid local cartridge registry.",
+    context: { reason: String(cause) },
+    next: [{ run: "mw cartridges --registry <file> --root <directory>", why: "Correct local metadata; inspect the selected composition separately before capture." }]
+  }) });
+});
+
 // src/ui.ts
 import { execFileSync as execFileSync2, spawn as spawn2 } from "node:child_process";
 import { closeSync as closeSync6, existsSync as existsSync2, fstatSync as fstatSync4, mkdirSync as mkdirSync5, openSync as openSync5, readdirSync as readdirSync4, readFileSync as readFileSync12, readSync as readSync2, rmSync as rmSync4, statSync as statSync3, writeFileSync as writeFileSync4 } from "node:fs";
 import { createServer } from "node:http";
 import { homedir as homedir2, hostname as hostname4 } from "node:os";
-import { basename as basename2, dirname as dirname10, join as join9, resolve as resolve11 } from "node:path";
+import { basename as basename2, dirname as dirname10, join as join9, resolve as resolve12 } from "node:path";
 
 // src/console.ts
 var CONSOLE = String.raw`<!doctype html>
@@ -57276,7 +57304,7 @@ var thisHost = () => ({
   uid: process.getuid?.() ?? 0,
   env: process.env,
   node: process.execPath,
-  script: resolve11(process.argv[1] ?? ""),
+  script: resolve12(process.argv[1] ?? ""),
   run: (file2, args2) => {
     try {
       return { code: 0, out: execFileSync2(file2, args2, { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }), err: "" };
@@ -57291,12 +57319,12 @@ var LABEL = "com.madewell.ui";
 var SUPPORTED = ["linux", "darwin"];
 var servicePaths = (h) => h.platform === "darwin" ? { unit: join9(h.home, "Library", "LaunchAgents", `${LABEL}.plist`), log: join9(h.home, "Library", "Logs", `${LABEL}.log`) } : { unit: join9(h.home, ".config", "systemd", "user", `${SERVICE}.service`) };
 var inspectNext = (h) => h.platform === "darwin" ? [{ run: `launchctl print gui/${h.uid}/${LABEL}`, why: "see the service as launchd sees it" }, { run: `tail -50 ${servicePaths(h).log}`, why: "read its output" }] : [{ run: `systemctl --user status ${SERVICE}`, why: "see the service as systemd sees it" }, { run: `journalctl --user -u ${SERVICE} -n 50`, why: "read its output" }];
-var execStartOf = (h, text4) => {
+var execStartOf = (h, text5) => {
   if (h.platform === "darwin") {
-    const array4 = /<key>ProgramArguments<\/key><array>(.*?)<\/array>/s.exec(text4)?.[1] ?? "";
+    const array4 = /<key>ProgramArguments<\/key><array>(.*?)<\/array>/s.exec(text5)?.[1] ?? "";
     return [...array4.matchAll(/<string>(.*?)<\/string>/gs)].map((m) => m[1].replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&"));
   }
-  const line = /^ExecStart=(.*)$/m.exec(text4)?.[1] ?? "";
+  const line = /^ExecStart=(.*)$/m.exec(text5)?.[1] ?? "";
   return [...line.matchAll(/"((?:[^"\\]|\\.)*)"|(\S+)/g)].map((m) => m[1] !== void 0 ? m[1].replace(/\\(.)/g, "$1") : m[2]);
 };
 var addressOf2 = (args2) => {
@@ -57313,8 +57341,8 @@ var serviceStatus = (h) => {
   if (!SUPPORTED.includes(h.platform)) return { ...base, installed: false, running: false, address: null, next: [{ run: "mw ui", why: `this platform has no service manager Made Well knows; serve it in a terminal` }] };
   const { unit } = servicePaths(h);
   if (!existsSync2(unit)) return { ...base, installed: false, running: false, address: null, unit, next: [{ run: "mw ui --install", why: "provision the web interface as an always-on background service of this user" }] };
-  const text4 = readFileSync12(unit, "utf8");
-  const args2 = execStartOf(h, text4);
+  const text5 = readFileSync12(unit, "utf8");
+  const args2 = execStartOf(h, text5);
   const address = addressOf2(args2);
   let running = false;
   let pid = null;
@@ -57430,10 +57458,10 @@ var watch = (path, nextOf, opts) => Effect_exports.callback((resume) => {
     const store = open2();
     if (opts.tty) {
       const line = { text: web.text, ...slip && slip.until > Date.now() ? { slip: slip.text } : {} };
-      const text4 = store ? frame(modelOf(store, nextOf), process.stdout.columns || 120, process.stdout.rows || 40, line) : `${bold("MADE WELL")}  no store yet at ${path}; it appears with the first \`mw discover\` or \`mw start\`.  ${paint("36", web.text)}`;
-      if (text4 !== lastFrame) process.stdout.write(`${ESC}H${ESC}2J${text4}
+      const text5 = store ? frame(modelOf(store, nextOf), process.stdout.columns || 120, process.stdout.rows || 40, line) : `${bold("MADE WELL")}  no store yet at ${path}; it appears with the first \`mw discover\` or \`mw start\`.  ${paint("36", web.text)}`;
+      if (text5 !== lastFrame) process.stdout.write(`${ESC}H${ESC}2J${text5}
 `);
-      lastFrame = text4;
+      lastFrame = text5;
       return;
     }
     if (!store) return;
@@ -57502,7 +57530,7 @@ var watch = (path, nextOf, opts) => Effect_exports.callback((resume) => {
 
 // src/eval.ts
 import { readFileSync as readFileSync13 } from "node:fs";
-import { resolve as resolve12 } from "node:path";
+import { resolve as resolve13 } from "node:path";
 import { DatabaseSync as DatabaseSync2 } from "node:sqlite";
 var UNKNOWN_RESET_MS = 60 * 6e4;
 var MIN_OUT_MS = 5 * 6e4;
@@ -57596,7 +57624,7 @@ var evaluate2 = Effect_exports.fn("mw.eval")(function* (o) {
   const resolved = owner ? yield* Effect_exports.result(forLane(o.prescriptions, laneOf(owner.pack))) : void 0;
   const p = resolved?._tag === "Success" ? resolved.success : o.prescriptions;
   const cards = o.card === void 0 ? void 0 : yield* candidates(o.card, p);
-  const briefPath = o.brief === void 0 ? void 0 : resolve12(o.brief);
+  const briefPath = o.brief === void 0 ? void 0 : resolve13(o.brief);
   const brief = briefPath === void 0 ? void 0 : yield* Effect_exports.try({
     try: () => readFileSync13(briefPath, "utf8"),
     catch: () => new MadeWellError({ code: "brief_unreadable", message: `Cannot read --brief ${briefPath}.`, context: { path: briefPath }, next: [{ run: `ls -l ${quote2(briefPath)}`, why: "check the file exists and is readable" }] })
@@ -57760,7 +57788,7 @@ var COMMANDS = [
   ["context", "<id>"],
   ["trace", "<id> [--lens ux|dx|ax]"],
   ["holds", ""],
-  ["cartridges", "[--check <selector> | --update <selector> --item <id> | --inspect --root <directory> [--config <file>] [--override <file>] [--component <address>]]"],
+  ["cartridges", "[--check <selector> | --update <selector> --item <id> | --registry <file> --root <directory> | --inspect --root <directory> [--config <file>] [--override <file>] [--component <address>]]"],
   ["ui", "[--host <host> --port <port>]"],
   ["watch", "[--once]"],
   ["export", "<id> --out <directory>"],
@@ -57799,11 +57827,15 @@ var sizeOf = (path) => {
 };
 var main = Effect_exports.gen(function* () {
   const options = {};
-  for (const k of ["input-file", "source-file", "source", "objective", "title", "request-id", "autonomy", "cartridges", "check", "update", "item", "lens", "host", "port", "out", "before", "apply", "card", "brief", "limit", "selection", "format", "cause", "dir", "root", "config", "override", "component"]) options[k] = { type: "string" };
+  for (const k of ["input-file", "source-file", "source", "objective", "title", "request-id", "autonomy", "cartridges", "check", "update", "item", "lens", "host", "port", "out", "before", "apply", "card", "brief", "limit", "selection", "format", "cause", "dir", "root", "config", "override", "component", "registry"]) options[k] = { type: "string" };
   for (const k of ["preview", "status", "writers-stopped", "watch", "once", "dry-run", "inspect"]) options[k] = { type: "boolean" };
   const parsed3 = yield* Effect_exports.try({ try: () => parseArgs({ allowPositionals: true, options }), catch: (e) => usage2(String(e)) });
   const [command, ...args2] = parsed3.positionals, v = parsed3.values, path = defaultStorePath();
   if (command === "ui" && (args2.length || Object.keys(v).some((key2) => !["host", "port"].includes(key2)))) return yield* usage2("ui serves in the foreground until interrupted. Only --host and --port are supported.");
+  if (v.registry !== void 0) {
+    if (command !== "cartridges" || typeof v.registry !== "string" || typeof v.root !== "string" || args2.length || Object.keys(v).some((key2) => !["registry", "root"].includes(key2))) return yield* usage2("Use cartridges --registry <file> --root <directory> without other actions.");
+    return yield* inspectCartridgeRegistry({ root: v.root, registry: v.registry });
+  }
   const portableOptions = ["inspect", "root", "config", "override", "component"];
   if (portableOptions.some((key2) => v[key2] !== void 0)) {
     if (command !== "cartridges" || v.inspect !== true || typeof v.root !== "string" || !v.root.trim() || args2.length || Object.keys(v).some((key2) => !portableOptions.includes(key2))) return yield* usage2("Use cartridges --inspect --root <directory> with only --config, --override or --component; do not mix inspection with another action.");
@@ -57825,7 +57857,7 @@ var main = Effect_exports.gen(function* () {
     if (!dir) return yield* usage2("No telemetry directory: set MW_TELEMETRY=<dir> on every machine, or pass --dir <dir>.");
     const files = existsSync3(dir) ? readdirSync5(dir).filter((f) => f.endsWith(".jsonl")).sort() : [];
     const lines2 = files.flatMap((f) => readFileSync14(join10(dir, f), "utf8").split("\n").filter(Boolean));
-    return { dir: resolve13(dir), files, lines: lines2.length, ...stats(lines2), next: files.length ? [] : [{ run: `export MW_TELEMETRY=${quote2(resolve13(dir))}`, why: "set it on every machine that runs Made Well, so each writes its file there" }] };
+    return { dir: resolve14(dir), files, lines: lines2.length, ...stats(lines2), next: files.length ? [] : [{ run: `export MW_TELEMETRY=${quote2(resolve14(dir))}`, why: "set it on every machine that runs Made Well, so each writes its file there" }] };
   }
   const read2 = ["status", "show", "context", "trace", "holds", "cartridges", "context-fact", "qa-cases", "qa-case", "qa-runs", "qa-run", "qa-observations", "qa-export", "replay", "export"].includes(command) && !v.update && !v["input-file"] || command === "settings" && !v["input-file"] || command === "migrate" && !v.apply;
   const missing2 = read2 && !existsSync3(path);
@@ -57893,10 +57925,10 @@ var main = Effect_exports.gen(function* () {
     if (command === "context-fact") return v["input-file"] ? yield* contextFact(id2(), file2()) : yield* contextFacts(id2());
     if (command === "answer") {
       if (v["input-file"] && args2.length > 1) return yield* usage2("Positional answer text and --input-file cannot be given together.");
-      const body = v["input-file"] ? file2() : void 0, text4 = body?.text ?? args2.slice(1).join(" "), cause = body?.cause ?? v.cause;
-      if (typeof text4 !== "string" || !text4.trim()) return yield* usage2("Provide positional answer text or --input-file with text.");
+      const body = v["input-file"] ? file2() : void 0, text5 = body?.text ?? args2.slice(1).join(" "), cause = body?.cause ?? v.cause;
+      if (typeof text5 !== "string" || !text5.trim()) return yield* usage2("Provide positional answer text or --input-file with text.");
       if (cause !== void 0 && !["implementation", "test", "pre-existing"].includes(cause)) return yield* usage2("--cause must be implementation, test or pre-existing.");
-      const input2 = { id: id2(), text: text4, ...cause !== void 0 ? { cause } : {} };
+      const input2 = { id: id2(), text: text5, ...cause !== void 0 ? { cause } : {} };
       const respond = () => {
         const answered = Effect_exports.runSync(answer(input2.id, input2.text, input2.cause).pipe(Effect_exports.provideService(Store, store), Effect_exports.match({ onSuccess: (item3) => ({ ok: true, item: item3 }), onFailure: (error62) => ({ ok: false, error: error62 }) })));
         if (!answered.ok) throw answered.error;
@@ -57929,7 +57961,7 @@ var main = Effect_exports.gen(function* () {
       return yield* exportItem(store, id2(), v.out);
     }
     if (command === "replay") {
-      const out = resolve13(typeof v.out === "string" ? v.out : join10(dirname11(path), "replay.html"));
+      const out = resolve14(typeof v.out === "string" ? v.out : join10(dirname11(path), "replay.html"));
       writeFileSync5(out, staticPage(store, nextFor));
       return { replay: out, next: [{ run: `open ${quote2(out)}`, why: "read the whole run: every item, its pipeline, calls and NQ exchanges" }] };
     }
@@ -58007,7 +58039,7 @@ var serveForeground = (prescriptions, host, port) => Effect_exports.scoped(Effec
     selected.add(id2);
   });
 }));
-if (process.argv[1] && resolve13(process.argv[1]) === fileURLToPath4(import.meta.url)) {
+if (process.argv[1] && resolve14(process.argv[1]) === fileURLToPath4(import.meta.url)) {
   const signalled = Effect_exports.callback((resume) => {
     const on = (signal) => resume(Effect_exports.succeed({ out: { interrupted: signal, next: [{ run: "mw run", why: "the interrupted work resumes where it stopped" }] }, code: 128 + osConstants.signals[signal] }));
     process.once("SIGINT", on).once("SIGTERM", on);
@@ -58016,9 +58048,9 @@ if (process.argv[1] && resolve13(process.argv[1]) === fileURLToPath4(import.meta
     });
   });
   const exit3 = await Effect_exports.runPromise(Effect_exports.raceFirst(main.pipe(Effect_exports.catchDefect((e) => Effect_exports.fail(e instanceof MadeWellError ? e : usage2(String(e)))), Effect_exports.match({ onSuccess: (out) => ({ out, code: 0 }), onFailure: (e) => ({ out: errorJson(e), code: 1 }) })), signalled));
-  const text4 = JSON.stringify(exit3.out) + "\n";
-  if (exit3.code) process.stderr.write(text4);
-  else process.stdout.write(text4);
+  const text5 = JSON.stringify(exit3.out) + "\n";
+  if (exit3.code) process.stderr.write(text5);
+  else process.stdout.write(text5);
   process.exitCode = exit3.code;
 }
 export {

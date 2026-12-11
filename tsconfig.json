@@ -20,6 +20,7 @@
     "test",
     "examples/switch-demo",
     "examples/jump-pack-lab",
-    "examples/security-delivery"
+    "examples/security-delivery",
+    "examples/cartridges"
   ]
 }

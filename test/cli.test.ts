@@ -135,6 +135,32 @@ test('CLI missing root and mixed inspection/action flags fail with usage and no 
 	} finally { rmSync(root, { recursive: true, force: true }) }
 })
 
+test('CLI cartridge registry discovers optional packs without a Store and rejects unsafe metadata', () => {
+	const root = mkdtempSync(join(tmpdir(), 'mw-registry-'))
+	try {
+		const repository = join(import.meta.dirname, '..')
+		const env = { MW_STORE: join(root, 'absent/record.db'), MW_HOME: join(root, 'absent-home') }
+		const discovered = inspectionCommand(root, env, '--registry', 'examples/cartridges/registry.json', '--root', repository)
+		assert.equal(discovered.status, 0, discovered.stdout + discovered.stderr)
+		const result = JSON.parse(discovered.stdout)
+		assert.deepEqual(result.packs.map((p: { id: string }) => p.id), ['software-example', 'bare-bones'])
+		assert.equal(result.installed, false)
+		assert.equal(result.executionAuthorized, false)
+		const registry = join(root, 'registry.json')
+		writeFileSync(registry, JSON.stringify({ version: 1, packs: [] }))
+		assert.equal(inspectionCommand(root, env, '--registry', 'registry.json', '--root', root).status, 0)
+		for (const config of ['../outside.json', '/absolute.json', 'file:///outside.json']) {
+			writeFileSync(registry, JSON.stringify({ version: 1, packs: [{ ...result.packs[0], config }] }))
+			const refused = inspectionCommand(root, env, '--registry', 'registry.json', '--root', root)
+			assert.equal(refused.status, 1)
+			assert.equal(JSON.parse(refused.stderr).error, 'portable_invalid')
+		}
+		assert.equal(inspectionCommand(root, env, '--registry', 'registry.json', '--root', root, '--inspect').status, 1)
+		assert.equal(existsSync(join(root, 'absent')), false)
+		assert.equal(existsSync(join(root, 'absent-home')), false)
+	} finally { rmSync(root, { recursive: true, force: true }) }
+})
+
 test('legacy cartridges --check builtin:grammar remains a pack check, not portable inspection', () => {
 	const root = mkdtempSync(join(tmpdir(), 'mw-cli-cartridge-check-'))
 	try {

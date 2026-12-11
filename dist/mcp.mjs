@@ -6,7 +6,7 @@ import { isAbsolute as isAbsolute4, resolve as resolve7 } from "node:path";
 import { fileURLToPath as fileURLToPath4 } from "node:url";
 import { parseArgs } from "node:util";
 import { Cause, Effect as Effect16, Layer as Layer8 } from "effect";
-import { z as z6 } from "zod";
+import { z as z7 } from "zod";
 import { McpServer, ResourceTemplate, ResourceNotFoundError } from "@modelcontextprotocol/server";
 import { serveStdio, StdioServerTransport } from "@modelcontextprotocol/server/stdio";
 
@@ -512,7 +512,7 @@ function validateDiscoveryContribution(job, value, accepted = {}, options = {}) 
   const evidence = /* @__PURE__ */ new Map();
   const questionIds = /* @__PURE__ */ new Set();
   const questionJobs = /* @__PURE__ */ new Map();
-  const unique = (values, at) => {
+  const unique2 = (values, at) => {
     const seen = /* @__PURE__ */ new Set();
     for (const id2 of values) {
       if (!id2.trim()) issue("empty-identity", at, "An identity must contain visible text.");
@@ -521,12 +521,12 @@ function validateDiscoveryContribution(job, value, accepted = {}, options = {}) 
     }
   };
   for (const [key, contribution] of entries) {
-    unique(contribution.evidence.map((e) => e.id), `${key}.evidence`);
+    unique2(contribution.evidence.map((e) => e.id), `${key}.evidence`);
     for (const e of contribution.evidence) {
       if (evidence.has(e.id) && evidence.get(e.id) !== e.ref) issue("changed-source", `${key}.evidence`, `Source ${e.id} changes its accepted reference.`);
       evidence.set(e.id, e.ref);
     }
-    unique(contribution.questions.map((q) => q.id), `${key}.questions`);
+    unique2(contribution.questions.map((q) => q.id), `${key}.questions`);
     for (const q of contribution.questions) {
       if (questionIds.has(q.id)) issue("changed-question", `${key}.questions`, `Question ${q.id} already exists; preserve its accepted identity by reference.`);
       questionIds.add(q.id);
@@ -535,14 +535,14 @@ function validateDiscoveryContribution(job, value, accepted = {}, options = {}) 
     }
   }
   const refs = (ids2, at, universe, required = false) => {
-    unique(ids2, at);
+    unique2(ids2, at);
     if (required && !ids2.length) issue("missing-reference", at, "At least one accepted reference is required.");
     for (const id2 of ids2) if (!universe.has(id2)) issue("unknown-reference", at, `Unknown reference ${id2}. Cite a declared identity, not its path or text.`);
   };
   for (const [key, contribution] of entries) for (const q of contribution.questions) refs(q.sources, `${key}.questions.${q.id}.sources`, evidence, true);
   const requirements = prefix.classify?.requirements ?? [];
   const requiredIds = new Set(requirements.map((r) => r.id));
-  unique(requirements.map((r) => r.id), "classify.requirements");
+  unique2(requirements.map((r) => r.id), "classify.requirements");
   if (options.handoff && prefix.classify) {
     const intents = new Set((prefix.declare?.intent ?? []).map((intent) => intent.id));
     const covered = /* @__PURE__ */ new Set();
@@ -551,7 +551,7 @@ function validateDiscoveryContribution(job, value, accepted = {}, options = {}) 
       for (const id2 of requirement.intentIds) covered.add(id2);
     }
     const dispositions = prefix.classify.intentDispositions;
-    unique(dispositions.map((disposition) => disposition.intentId), "classify.intentDispositions");
+    unique2(dispositions.map((disposition) => disposition.intentId), "classify.intentDispositions");
     for (const disposition of dispositions) {
       refs([disposition.intentId], "classify.intentDispositions.intentId", intents);
       refs(disposition.sources, `classify.intentDispositions.${disposition.intentId}.sources`, evidence, true);
@@ -567,21 +567,21 @@ function validateDiscoveryContribution(job, value, accepted = {}, options = {}) 
     ["classify.requirements", requirements],
     ["lenses.tradeoffs", prefix.lenses?.tradeoffs ?? []]
   ]) {
-    unique(claims.map((c) => c.id), key);
+    unique2(claims.map((c) => c.id), key);
     for (const c of claims) refs(c.sources, `${key}.${c.id}.sources`, evidence, true);
   }
   for (const tradeoff of prefix.lenses?.tradeoffs ?? []) refs(tradeoff.requirementIds, `lenses.tradeoffs.${tradeoff.id}.requirementIds`, requiredIds, true);
   const candidates2 = prefix["one-thing"]?.candidates ?? [];
   const candidateKeys = new Set(candidates2.map((c) => c.key));
   const artifacts = /* @__PURE__ */ new Map();
-  unique(candidates2.map((c) => c.key), "one-thing.candidates");
+  unique2(candidates2.map((c) => c.key), "one-thing.candidates");
   const checkCandidates = (items, at) => {
     const covered = /* @__PURE__ */ new Set();
     for (const candidate of items) {
       refs(candidate.requirementIds, `${at}.${candidate.key}.requirementIds`, requiredIds, true);
       if (options.handoff) refs(candidate.questionRefs, `${at}.${candidate.key}.questionRefs`, questionIds);
       candidate.requirementIds.forEach((id2) => covered.add(id2));
-      unique(candidate.artifacts.map((a) => a.id), `${at}.${candidate.key}.artifacts`);
+      unique2(candidate.artifacts.map((a) => a.id), `${at}.${candidate.key}.artifacts`);
       for (const artifact of candidate.artifacts) refs(artifact.sources, `${at}.${candidate.key}.artifacts.${artifact.id}.sources`, evidence, true);
     }
     for (const id2 of requiredIds) if (!covered.has(id2)) issue("lost-requirement", at, `Requirement ${id2} has no candidate owner.`);
@@ -600,8 +600,8 @@ function validateDiscoveryContribution(job, value, accepted = {}, options = {}) 
   }
   const dependencies = prefix.route?.dependencies ?? [];
   const preparation = prefix.route?.preparation ?? [];
-  unique(dependencies.map((e) => e.id), "route.dependencies");
-  unique(preparation.map((p) => p.id), "route.preparation");
+  unique2(dependencies.map((e) => e.id), "route.dependencies");
+  unique2(preparation.map((p) => p.id), "route.preparation");
   const predecessors = /* @__PURE__ */ new Map();
   for (const edge of dependencies) {
     refs([edge.producer], `route.dependencies.${edge.id}.producer`, candidateKeys);
@@ -629,7 +629,7 @@ function validateDiscoveryContribution(job, value, accepted = {}, options = {}) 
   }
   const confirmed = prefix.discover;
   if (confirmed) {
-    unique(confirmed.items.map((c) => c.key), "discover.items");
+    unique2(confirmed.items.map((c) => c.key), "discover.items");
     checkCandidates(confirmed.items, "discover.items");
     const conserved = (actual, expected, at, code) => {
       refs(actual, at, new Set(expected));
@@ -710,19 +710,19 @@ var laneOf = (pack) => {
   if (!lane) lanes.set(key, lane = compile(pack ?? UNSPECIFIED));
   return lane;
 };
-var loadPack = (path) => Effect2.gen(function* () {
-  const text5 = yield* Effect2.try({
-    try: () => readFileSync(path, "utf8"),
-    catch: (e) => new MadeWellError({ code: "cartridges_unreadable", message: `Cannot read the cartridge pack ${path}.`, context: { path, reason: String(e) }, next: [{ run: `ls -l ${path}`, why: "check the file exists and is readable" }, { run: "mw cartridges", why: "print the default pack to start one from" }] })
+var loadPack = (path2) => Effect2.gen(function* () {
+  const text6 = yield* Effect2.try({
+    try: () => readFileSync(path2, "utf8"),
+    catch: (e) => new MadeWellError({ code: "cartridges_unreadable", message: `Cannot read the cartridge pack ${path2}.`, context: { path: path2, reason: String(e) }, next: [{ run: `ls -l ${path2}`, why: "check the file exists and is readable" }, { run: "mw cartridges", why: "print the default pack to start one from" }] })
   });
   const invalid2 = (problems2) => new MadeWellError({
     code: "cartridges_invalid",
-    message: `The cartridge pack ${path} does not plug into the console.`,
-    context: { path, problems: problems2 },
+    message: `The cartridge pack ${path2} does not plug into the console.`,
+    context: { path: path2, problems: problems2 },
     cause: 'A pack is {name, runtime?, version?, brief?, discovery: [cartridge], delivery: [cartridge]}. Each cartridge has steps. Historical software packs remain read-only. runtime "functions" has no required nodes: use agent profiles, trusted commands, or nested children with input/output contracts.',
-    next: [{ run: `$EDITOR ${path}`, why: "fix each problem in context.problems" }, { run: "mw cartridges", why: "compare with the unspecified inert lane" }]
+    next: [{ run: `$EDITOR ${path2}`, why: "fix each problem in context.problems" }, { run: "mw cartridges", why: "compare with the unspecified inert lane" }]
   });
-  const json = yield* Effect2.try({ try: () => JSON.parse(text5), catch: (e) => invalid2([`It is not valid JSON: ${String(e)}`]) });
+  const json = yield* Effect2.try({ try: () => JSON.parse(text6), catch: (e) => invalid2([`It is not valid JSON: ${String(e)}`]) });
   const pack = yield* Schema4.decodeUnknownEffect(Pack)(json).pipe(Effect2.mapError((e) => invalid2([String(e)])));
   const problems = problemsOf(pack);
   if (problems.length) return yield* invalid2(problems);
@@ -791,11 +791,11 @@ var ORIGINATOR = Schema4.Struct({
   reuse: Reuse
 });
 var shapeOf = (schema) => JSON.parse(JSON.stringify(Schema4.toJsonSchemaDocument(schema).schema, (k, v) => k === "additionalProperties" ? void 0 : v));
-function lastJson(text5) {
-  text5 = text5.replace(/\s*```\s*$/, "");
-  for (let start = text5.lastIndexOf("{"); start !== -1; start = start === 0 ? -1 : text5.lastIndexOf("{", start - 1)) {
+function lastJson(text6) {
+  text6 = text6.replace(/\s*```\s*$/, "");
+  for (let start = text6.lastIndexOf("{"); start !== -1; start = start === 0 ? -1 : text6.lastIndexOf("{", start - 1)) {
     try {
-      const value = JSON.parse(text5.slice(start).trim());
+      const value = JSON.parse(text6.slice(start).trim());
       if (value && typeof value === "object" && !Array.isArray(value)) return value;
     } catch {
     }
@@ -1016,9 +1016,9 @@ var qaGuard = (run) => {
   }
 };
 var qaCanonical = (value) => Array.isArray(value) ? value.map(qaCanonical) : value && typeof value === "object" ? Object.fromEntries(Object.entries(value).sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0).map(([key, child]) => [key, qaCanonical(child)])) : value;
-function openStore(path, options = {}) {
-  if (!options.readOnly) mkdirSync2(dirname2(path), { recursive: true });
-  const db = new DatabaseSync(path, { readOnly: options.readOnly ?? false });
+function openStore(path2, options = {}) {
+  if (!options.readOnly) mkdirSync2(dirname2(path2), { recursive: true });
+  const db = new DatabaseSync(path2, { readOnly: options.readOnly ?? false });
   db.exec("PRAGMA busy_timeout = 5000");
   if (!options.readOnly) db.exec(`PRAGMA journal_mode = WAL;
 		CREATE TABLE IF NOT EXISTS settings (id INTEGER PRIMARY KEY CHECK(id=1), doc TEXT NOT NULL, revision TEXT NOT NULL, updated TEXT NOT NULL);
@@ -1047,8 +1047,8 @@ function openStore(path, options = {}) {
       if (existing.length && JSON.stringify(existing.map(({ name: name2, type, notnull, pk }) => ({ name: name2, type: type.toUpperCase(), notnull, pk }))) !== JSON.stringify(expected)) throw qaFailure(500, "storage_failed", { table: name, reason: "incompatible_schema; stop for a migration brief" });
       if (existing.length && name === "qa_observations") {
         const indexes = db.prepare("PRAGMA index_list(qa_observations)").all();
-        const unique = indexes.some((index) => index.unique && JSON.stringify(db.prepare("SELECT name FROM pragma_index_info(?) ORDER BY seqno").all(index.name).map((c) => c.name)) === JSON.stringify(["run_id", "case_id", "entry_revision"]));
-        if (!unique) throw qaFailure(500, "storage_failed", { table: name, reason: "incompatible_schema; missing entry uniqueness" });
+        const unique2 = indexes.some((index) => index.unique && JSON.stringify(db.prepare("SELECT name FROM pragma_index_info(?) ORDER BY seqno").all(index.name).map((c) => c.name)) === JSON.stringify(["run_id", "case_id", "entry_revision"]));
+        if (!unique2) throw qaFailure(500, "storage_failed", { table: name, reason: "incompatible_schema; missing entry uniqueness" });
       }
     }
     db.exec("BEGIN IMMEDIATE");
@@ -1060,7 +1060,7 @@ function openStore(path, options = {}) {
       throw cause;
     }
   });
-  const sink = options.readOnly ? void 0 : telemetry(path);
+  const sink = options.readOnly ? void 0 : telemetry(path2);
   let pending;
   const emit = (t, record) => pending ? pending.push([t, record]) : sink?.write(t, record);
   const tx = (fn) => {
@@ -1217,7 +1217,7 @@ function openStore(path, options = {}) {
     }) };
   };
   const store = {
-    path,
+    path: path2,
     readOnly: options.readOnly ?? false,
     rawItems() {
       return db.prepare("SELECT id,doc FROM items ORDER BY id").all();
@@ -1545,7 +1545,7 @@ function openStore(path, options = {}) {
         return Effect4.fail(new MadeWellError({
           code: "store_locked",
           message: options2.exclusive ? "A live runner owns this Made Well store; technical replanning must wait." : "Another live runner owns this Made Well store.",
-          context: { store: path, owner: { pid: owner.pid, since: owner.since, item: busy ? { id: busy.id, title: busy.title, job: busy.job, status: busy.status } : null } },
+          context: { store: path2, owner: { pid: owner.pid, since: owner.since, item: busy ? { id: busy.id, title: busy.title, job: busy.job, status: busy.status } : null } },
           cause: "One runner drives a store at a time, so two runners never work the same item.",
           next: options2.exclusive ? [
             { run: busy ? `mw status ${busy.id}` : "mw status", why: "inspect the owner; retry the requested replan once current work reaches a quiet boundary and releases ownership" }
@@ -1614,16 +1614,16 @@ function openStore(path, options = {}) {
 }
 var Store = class extends Context.Service()("madewell/Store") {
 };
-var openReadOnlyStore = (path) => openStore(path, { readOnly: true });
+var openReadOnlyStore = (path2) => openStore(path2, { readOnly: true });
 
 // src/migration.ts
 var MigrationControl = class extends Context2.Service()("madewell/MigrationControl") {
 };
 var MigrationControlNoop = Layer3.succeed(MigrationControl, { afterBoundary: () => Effect5.void });
 var failure = (code, context2 = {}) => new MadeWellError({ code, message: code.replaceAll("_", " "), context: context2, next: [{ run: "mw migrate --status", why: "inspect the durable migration journal" }, { run: "mw migrate --preview", why: "review the current source before applying" }] });
-var present = (path) => {
+var present = (path2) => {
   try {
-    lstatSync(path);
+    lstatSync(path2);
     return true;
   } catch (e) {
     if (e.code === "ENOENT") return false;
@@ -1631,21 +1631,21 @@ var present = (path) => {
   }
 };
 var sha = (body) => createHash3("sha256").update(body).digest("hex");
-function registry(path) {
+function registry(path2) {
   try {
-    const stat = lstatSync(path);
-    if (stat.isSymbolicLink() || !stat.isFile()) throw failure("migration_conflict", { path, expectedSha256: null, observed: "non-regular registry" });
-    const fd = openSync(path, constants.O_RDONLY | constants.O_NOFOLLOW);
+    const stat = lstatSync(path2);
+    if (stat.isSymbolicLink() || !stat.isFile()) throw failure("migration_conflict", { path: path2, expectedSha256: null, observed: "non-regular registry" });
+    const fd = openSync(path2, constants.O_RDONLY | constants.O_NOFOLLOW);
     try {
       const opened = fstatSync(fd);
-      if (opened.dev !== stat.dev || opened.ino !== stat.ino) throw failure("migration_conflict", { path, observed: "registry replaced while opening" });
+      if (opened.dev !== stat.dev || opened.ino !== stat.ino) throw failure("migration_conflict", { path: path2, observed: "registry replaced while opening" });
       const body = readFileSync3(fd);
-      return { path, present: true, base64: body.toString("base64"), sha256: sha(body), bytes: body.length, dev: opened.dev, ino: opened.ino };
+      return { path: path2, present: true, base64: body.toString("base64"), sha256: sha(body), bytes: body.length, dev: opened.dev, ino: opened.ino };
     } finally {
       closeSync(fd);
     }
   } catch (e) {
-    if (e.code === "ENOENT") return { path, present: false, base64: "", sha256: null, bytes: 0, dev: null, ino: null };
+    if (e.code === "ENOENT") return { path: path2, present: false, base64: "", sha256: null, bytes: 0, dev: null, ino: null };
     throw e;
   }
 }
@@ -1676,8 +1676,8 @@ var previewMigration = Effect5.fn("mw.previewMigration")(function* () {
   return yield* Effect5.try({ try: () => previewOf(store), catch: (e) => e instanceof MadeWellError ? e : failure("migration_conflict", { observed: String(e) }) });
 });
 var migrationStatus = Effect5.fn("mw.migrationStatus")(function* () {
-  const store = yield* Store, j = store.migrationJournal(), path = legacyRegistryPath(store.path);
-  return { version: 1, required: j ? j.phase !== "complete" : present(path) || store.rawItems().some((i) => JSON.parse(i.doc).schemaVersion !== 2), registry: { path, present: present(path) }, journal: j ? { migrationId: j.id, token: j.token, phase: j.phase, startedAt: j.started, updatedAt: j.updated } : null, receipt: j?.doc.receipt ?? null };
+  const store = yield* Store, j = store.migrationJournal(), path2 = legacyRegistryPath(store.path);
+  return { version: 1, required: j ? j.phase !== "complete" : present(path2) || store.rawItems().some((i) => JSON.parse(i.doc).schemaVersion !== 2), registry: { path: path2, present: present(path2) }, journal: j ? { migrationId: j.id, token: j.token, phase: j.phase, startedAt: j.started, updatedAt: j.updated } : null, receipt: j?.doc.receipt ?? null };
 });
 var assertWritable = Effect5.fn("mw.assertWritable")(function* () {
   const store = yield* Store, j = store.migrationJournal();
@@ -1977,7 +1977,7 @@ function validateEvidence(item, value) {
   if (evidence.length !== item.conditions.length || item.conditions.some((c) => evidence.filter((e) => e.conditionId === c.id).length !== 1)) throw ledgerError("completion_invalid", "Evidence must cover every current condition exactly once.", { id: item.id });
   return evidence;
 }
-var within = (root, path) => path === root || path.startsWith(root + sep);
+var within = (root, path2) => path2 === root || path2.startsWith(root + sep);
 function validateDestinationRootsUnsafe(storePath, roots) {
   for (const [i, root] of roots.entries()) {
     if (!isAbsolute(root.path) || !lstatSync2(root.path).isDirectory() || lstatSync2(root.path).isSymbolicLink() || realpathSync(root.path) !== root.path) throw ledgerError("file_result_invalid", "Destination must be an existing absolute directory without symlink components.", { root });
@@ -2465,7 +2465,7 @@ var darwinReader = () => reader ??= loadDarwin();
 var hash2 = (bytes2) => createHash7("sha256").update(bytes2).digest("hex");
 var identityOf = (origin, manifest) => hash2(JSON.stringify({
   origin,
-  manifest: manifest.map(({ path, bytes: bytes2, sha256 }) => ({ path, bytes: bytes2, sha256 }))
+  manifest: manifest.map(({ path: path2, bytes: bytes2, sha256 }) => ({ path: path2, bytes: bytes2, sha256 }))
 }));
 function refuse(code, reason, context2) {
   throw new MadeWellError({
@@ -2498,28 +2498,28 @@ function boundary(context2, action) {
     );
   }
 }
-function localPath(path, label) {
-  if (typeof path !== "string" || !path || path.includes("\0") || path.includes("\\") || path.startsWith("//") || /^[a-z][a-z0-9+.-]*:/i.test(path)) {
-    refuse("portable_invalid", "Only explicit local filesystem paths are supported.", { path, label });
+function localPath(path2, label) {
+  if (typeof path2 !== "string" || !path2 || path2.includes("\0") || path2.includes("\\") || path2.startsWith("//") || /^[a-z][a-z0-9+.-]*:/i.test(path2)) {
+    refuse("portable_invalid", "Only explicit local filesystem paths are supported.", { path: path2, label });
   }
 }
-function resourcePath(path) {
-  localPath(path, "package resource");
-  if (isAbsolute3(path) || path.split("/").some((part) => !part || part === "." || part === "..")) {
-    refuse("portable_invalid", "Package resource paths must be normalized relative paths without traversal.", { path });
+function resourcePath(path2) {
+  localPath(path2, "package resource");
+  if (isAbsolute3(path2) || path2.split("/").some((part) => !part || part === "." || part === "..")) {
+    refuse("portable_invalid", "Package resource paths must be normalized relative paths without traversal.", { path: path2 });
   }
 }
-function absolutePath(path, label) {
-  localPath(path, label);
-  if (!isAbsolute3(path) || path.split("/").includes("..") || path.split("/").includes(".")) {
-    refuse("portable_invalid", "The granted path must be absolute and contain no dot segments.", { path, label });
+function absolutePath(path2, label) {
+  localPath(path2, label);
+  if (!isAbsolute3(path2) || path2.split("/").includes("..") || path2.split("/").includes(".")) {
+    refuse("portable_invalid", "The granted path must be absolute and contain no dot segments.", { path: path2, label });
   }
-  return resolve3(path);
+  return resolve3(path2);
 }
-function within2(root, path) {
-  const suffix = relative(root, path);
+function within2(root, path2) {
+  const suffix = relative(root, path2);
   if (suffix === ".." || suffix.startsWith(`..${sep2}`) || isAbsolute3(suffix)) {
-    refuse("portable_invalid", "The requested path is outside the explicitly granted root.", { root, path });
+    refuse("portable_invalid", "The requested path is outside the explicitly granted root.", { root, path: path2 });
   }
   return suffix;
 }
@@ -2553,22 +2553,22 @@ function withRoot(root, action) {
     closeSync5(fd);
   }
 }
-function readAt(directory, path) {
-  resourcePath(path);
-  const parts = path.split("/");
+function readAt(directory, path2) {
+  resourcePath(path2);
+  const parts = path2.split("/");
   return directoryAt(directory, parts.slice(0, -1), (parent) => {
     const fd = process.platform === "darwin" ? darwinReader().open(parent, parts.at(-1), false) : (() => {
       const target2 = childPath(parent, parts.at(-1));
-      if (!lstatSync3(target2).isFile()) refuse("portable_invalid", "Only regular files may be read; symlinks and special files are refused.", { path });
+      if (!lstatSync3(target2).isFile()) refuse("portable_invalid", "Only regular files may be read; symlinks and special files are refused.", { path: path2 });
       return openSync4(target2, constants4.O_RDONLY | constants4.O_NOFOLLOW | constants4.O_NONBLOCK);
     })();
     try {
       const before = fstatSync3(fd, { bigint: true });
-      if (!before.isFile()) refuse("portable_invalid", "Only regular files may be read.", { path });
+      if (!before.isFile()) refuse("portable_invalid", "Only regular files may be read.", { path: path2 });
       const bytes2 = readFileSync5(fd);
       const after = fstatSync3(fd, { bigint: true });
       if (before.size !== after.size || before.mtimeNs !== after.mtimeNs || before.ctimeNs !== after.ctimeNs || BigInt(bytes2.length) !== after.size) {
-        refuse("portable_stale", "The file changed while it was being read.", { path });
+        refuse("portable_stale", "The file changed while it was being read.", { path: path2 });
       }
       return bytes2;
     } finally {
@@ -2586,14 +2586,14 @@ function manifestAt(directory, scope) {
       const entries = process.platform === "darwin" ? darwinReader().entries(parent) : readdirSync2(childPath(parent, "."), { withFileTypes: true });
       for (const entry of entries) {
         if (scope === "runtime" && !prefix && !["SKILL.md", "references", "assets"].includes(entry.name)) continue;
-        const path = prefix ? `${prefix}/${entry.name}` : entry.name;
-        resourcePath(path);
-        if (entry.isDirectory()) pending.push(path);
+        const path2 = prefix ? `${prefix}/${entry.name}` : entry.name;
+        resourcePath(path2);
+        if (entry.isDirectory()) pending.push(path2);
         else if (entry.isFile()) {
-          const bytes2 = readAt(directory, path);
-          manifest.push({ path, bytes: bytes2.length, sha256: hash2(bytes2) });
-          if (path === "SKILL.md") instructions = bytes2;
-        } else refuse("portable_invalid", "Packages may contain only directories and regular files, never symlinks or special files.", { path });
+          const bytes2 = readAt(directory, path2);
+          manifest.push({ path: path2, bytes: bytes2.length, sha256: hash2(bytes2) });
+          if (path2 === "SKILL.md") instructions = bytes2;
+        } else refuse("portable_invalid", "Packages may contain only directories and regular files, never symlinks or special files.", { path: path2 });
       }
     });
   }
@@ -2679,29 +2679,29 @@ function loadSkillPackage(root, directory, scope) {
     });
   }));
 }
-function readGrantedFile(root, path) {
-  return boundary({ root, path }, () => withRoot(root, (directory, canonicalRoot) => {
-    const absolute = absolutePath(path, "granted file");
+function readGrantedFile(root, path2) {
+  return boundary({ root, path: path2 }, () => withRoot(root, (directory, canonicalRoot) => {
+    const absolute = absolutePath(path2, "granted file");
     const suffix = within2(canonicalRoot, absolute);
-    if (!suffix) refuse("portable_invalid", "A granted file must not be the root directory itself.", { root, path });
+    if (!suffix) refuse("portable_invalid", "A granted file must not be the root directory itself.", { root, path: path2 });
     return readAt(directory, suffix.split(sep2).join("/"));
   }));
 }
-function readSkillFile(root, snapshot2, path) {
-  return boundary({ root, path }, () => {
-    resourcePath(path);
-    if (!snapshot2 || !Array.isArray(snapshot2.manifest) || typeof snapshot2.origin !== "string") refuse("portable_invalid", "A complete skill snapshot is required.", { path });
+function readSkillFile(root, snapshot2, path2) {
+  return boundary({ root, path: path2 }, () => {
+    resourcePath(path2);
+    if (!snapshot2 || !Array.isArray(snapshot2.manifest) || typeof snapshot2.origin !== "string") refuse("portable_invalid", "A complete skill snapshot is required.", { path: path2 });
     let previous = "";
     for (const entry of snapshot2.manifest) {
-      if (!entry || typeof entry.path !== "string") refuse("portable_invalid", "The snapshot manifest is malformed.", { path });
+      if (!entry || typeof entry.path !== "string") refuse("portable_invalid", "The snapshot manifest is malformed.", { path: path2 });
       resourcePath(entry.path);
-      if (entry.path <= previous || !Number.isSafeInteger(entry.bytes) || entry.bytes < 0 || typeof entry.sha256 !== "string" || !/^[a-f0-9]{64}$/.test(entry.sha256)) refuse("portable_invalid", "The snapshot manifest is malformed or not strictly sorted.", { path, entry });
+      if (entry.path <= previous || !Number.isSafeInteger(entry.bytes) || entry.bytes < 0 || typeof entry.sha256 !== "string" || !/^[a-f0-9]{64}$/.test(entry.sha256)) refuse("portable_invalid", "The snapshot manifest is malformed or not strictly sorted.", { path: path2, entry });
       previous = entry.path;
     }
-    const selected = snapshot2.manifest.find((entry) => entry.path === path);
+    const selected = snapshot2.manifest.find((entry) => entry.path === path2);
     const skill = snapshot2.manifest.find((entry) => entry.path === "SKILL.md");
     if (!selected || !skill || identityOf(snapshot2.origin, snapshot2.manifest) !== snapshot2.identity || typeof snapshot2.instructions !== "string" || hash2(Buffer.from(snapshot2.instructions)) !== skill.sha256) {
-      refuse("portable_invalid", "The resource is not authorized by an intact skill snapshot.", { origin: snapshot2.origin, path, identity: snapshot2.identity });
+      refuse("portable_invalid", "The resource is not authorized by an intact skill snapshot.", { origin: snapshot2.origin, path: path2, identity: snapshot2.identity });
     }
     within2(absolutePath(root, "root"), absolutePath(snapshot2.origin, "snapshot origin"));
     try {
@@ -2709,9 +2709,9 @@ function readSkillFile(root, snapshot2, path) {
         const suffix = within2(canonicalRoot, snapshot2.origin);
         return directoryAt(granted, suffix ? suffix.split(sep2) : [], (packageDirectory) => {
           const current = manifestAt(packageDirectory, snapshot2.scope);
-          if (identityOf(snapshot2.origin, current.manifest) !== snapshot2.identity) refuse("portable_stale", "Package content no longer matches the retained selection.", { origin: snapshot2.origin, path, identity: snapshot2.identity });
-          const bytes2 = readAt(packageDirectory, path);
-          if (bytes2.length !== selected.bytes || hash2(bytes2) !== selected.sha256) refuse("portable_stale", "The selected resource changed while reading.", { origin: snapshot2.origin, path });
+          if (identityOf(snapshot2.origin, current.manifest) !== snapshot2.identity) refuse("portable_stale", "Package content no longer matches the retained selection.", { origin: snapshot2.origin, path: path2, identity: snapshot2.identity });
+          const bytes2 = readAt(packageDirectory, path2);
+          if (bytes2.length !== selected.bytes || hash2(bytes2) !== selected.sha256) refuse("portable_stale", "The selected resource changed while reading.", { origin: snapshot2.origin, path: path2 });
           return bytes2;
         });
       });
@@ -2719,7 +2719,7 @@ function readSkillFile(root, snapshot2, path) {
       throw new MadeWellError({
         code: "portable_stale",
         message: "The retained package can no longer be read with its selected content identity.",
-        context: { root, origin: snapshot2.origin, path, identity: snapshot2.identity, reason: cause instanceof Error ? cause.message : String(cause) },
+        context: { root, origin: snapshot2.origin, path: path2, identity: snapshot2.identity, reason: cause instanceof Error ? cause.message : String(cause) },
         next: [{ run: "mw", why: `Inspect the read-only command reference and explicitly reselect ${quote(snapshot2.origin)} only after reviewing its changes.` }]
       });
     }
@@ -2816,15 +2816,15 @@ var digest2 = (bytes2) => createHash8("sha256").update(bytes2).digest("hex");
 var upstreamFile = z2.object({ path: z2.string(), sourcePath: z2.string(), gitBlob: z2.string().regex(/^[a-f0-9]{40}$/), bytes: z2.number().int().nonnegative(), sha256: revision });
 var provenanceSchema = z2.object({ repository: nonblank, revision: z2.string().regex(/^[a-f0-9]{40}$/), files: z2.array(upstreamFile) });
 function assertSupportedConfiguration(root) {
-  const path = join5(root, ".madewell", "config.json");
+  const path2 = join5(root, ".madewell", "config.json");
   try {
-    lstatSync4(path);
+    lstatSync4(path2);
   } catch (cause) {
     if (typeof cause === "object" && cause !== null && "code" in cause && cause.code === "ENOENT") return;
     throw cause;
   }
-  readGrantedFile(root, path);
-  throw fail2("Project configuration is present, but configured bindings/compositions/args/constraints are not supported by this narrow Brainstorm service. No default was substituted.", { root, path, supportedSelection: "shipped Brainstorm methods only" });
+  readGrantedFile(root, path2);
+  throw fail2("Project configuration is present, but configured bindings/compositions/args/constraints are not supported by this narrow Brainstorm service. No default was substituted.", { root, path: path2, supportedSelection: "shipped Brainstorm methods only" });
 }
 function pinPackage(seedDirectory, name) {
   if (!brainstormMethods.includes(name)) throw fail2("The selected method is not in the shipped Brainstorm catalog.", { method: name, available: brainstormMethods });
@@ -2833,7 +2833,7 @@ function pinPackage(seedDirectory, name) {
   const paths = snapshot2.manifest.filter((file) => file.path === "SKILL.md" || file.path.startsWith("references/") || file.path.startsWith("assets/"));
   const prefix = `skills/${name}/`;
   const expected = inventory.files.filter((file) => file.path.startsWith(prefix) && (file.path === `${prefix}SKILL.md` || file.path.startsWith(`${prefix}references/`) || file.path.startsWith(`${prefix}assets/`)));
-  if (expected.length !== paths.length || expected.some((file) => !paths.some((path) => prefix + path.path === file.path))) {
+  if (expected.length !== paths.length || expected.some((file) => !paths.some((path2) => prefix + path2.path === file.path))) {
     throw fail2("Selected seed runtime inventory is incomplete or contains unapproved files.", { name }, "portable_stale");
   }
   const files = paths.map((file) => {
@@ -3124,7 +3124,7 @@ var brainstormLayer = (configuration) => Layer6.effect(Brainstorm, attempt(() =>
 // src/portable-work.ts
 import { randomUUID as randomUUID4 } from "node:crypto";
 import { Clock as Clock5, Context as Context6, Effect as Effect13, Layer as Layer7 } from "effect";
-import { z as z5 } from "zod";
+import { z as z6 } from "zod";
 
 // src/composition.ts
 import { createHash as createHash9 } from "node:crypto";
@@ -3297,22 +3297,22 @@ function indexTree(tree) {
   visit(tree, "/");
   return index;
 }
-function decodeConfig(root, path) {
+function decodeConfig(root, path2) {
   try {
-    const value = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(readGrantedFile(root, path)));
-    return { path, config: Schema10.decodeUnknownSync(Config, { onExcessProperty: "error" })(value) };
+    const value = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(readGrantedFile(root, path2)));
+    return { path: path2, config: Schema10.decodeUnknownSync(Config, { onExcessProperty: "error" })(value) };
   } catch (cause) {
     if (cause instanceof MadeWellError) throw cause;
-    return fail3("Portable configuration is invalid or unsupported.", { path, reason: String(cause) });
+    return fail3("Portable configuration is invalid or unsupported.", { path: path2, reason: String(cause) });
   }
 }
 function configLayers(root, file, ancestors = []) {
-  const { config, path } = decodeConfig(root, file);
-  if (ancestors.includes(path)) fail3("Configuration imports contain a cycle.", { paths: [...ancestors, path] });
-  const imported = (config.uses ?? []).map((ref) => configLayers(root, resolve5(dirname6(path), ref), [...ancestors, path]));
+  const { config, path: path2 } = decodeConfig(root, file);
+  if (ancestors.includes(path2)) fail3("Configuration imports contain a cycle.", { paths: [...ancestors, path2] });
+  const imported = (config.uses ?? []).map((ref) => configLayers(root, resolve5(dirname6(path2), ref), [...ancestors, path2]));
   const width = Math.max(0, ...imported.map((layers2) => layers2.length));
   const layers = Array.from({ length: width }, (_, i) => imported.flatMap((branch) => branch[i - (width - branch.length)] ?? []));
-  return [...layers, [{ path, config }]];
+  return [...layers, [{ path: path2, config }]];
 }
 function inspect(options) {
   const root = validateGrantedRoot(resolve5(options.root));
@@ -3359,16 +3359,16 @@ function inspect(options) {
     const replacements = /* @__PURE__ */ new Map();
     const chosen = /* @__PURE__ */ new Map();
     const effortChoices = /* @__PURE__ */ new Map();
-    for (const { path, config } of layer) {
-      for (const [address, node] of sorted(config.replacements ?? {})) replacements.set(address, [...replacements.get(address) ?? [], { origin: path, node }]);
-      for (const [address, binding] of sorted(config.bindings ?? {})) chosen.set(address, [...chosen.get(address) ?? [], { origin: path, binding, precedence }]);
-      for (const [address, declaration] of sorted(config.efforts ?? {})) effortChoices.set(address, [...effortChoices.get(address) ?? [], { origin: path, declaration }]);
+    for (const { path: path2, config } of layer) {
+      for (const [address, node] of sorted(config.replacements ?? {})) replacements.set(address, [...replacements.get(address) ?? [], { origin: path2, node }]);
+      for (const [address, binding] of sorted(config.bindings ?? {})) chosen.set(address, [...chosen.get(address) ?? [], { origin: path2, binding, precedence }]);
+      for (const [address, declaration] of sorted(config.efforts ?? {})) effortChoices.set(address, [...effortChoices.get(address) ?? [], { origin: path2, declaration }]);
       for (const [address, values] of sorted(config.constraints ?? {})) {
         const valuesAt = constraints.get(address) ?? /* @__PURE__ */ new Map();
         for (const [key, value] of sorted(values)) {
           const before = valuesAt.get(key);
-          if (before && before.value !== value) fail3("Contributing constraints conflict.", { address, key, origins: [...before.origins, path] });
-          valuesAt.set(key, { value, origins: [.../* @__PURE__ */ new Set([...before?.origins ?? [], path])].sort() });
+          if (before && before.value !== value) fail3("Contributing constraints conflict.", { address, key, origins: [...before.origins, path2] });
+          valuesAt.set(key, { value, origins: [.../* @__PURE__ */ new Set([...before?.origins ?? [], path2])].sort() });
         }
         constraints.set(address, valuesAt);
       }
@@ -3665,30 +3665,149 @@ function transitionExchange(previous, action, context2) {
   return decode2(Exchange, { ...saved, status, answeredTurns, questions, pendingQuestionIds, messages });
 }
 
+// src/cartridge-capabilities.ts
+import { createHash as createHash10 } from "node:crypto";
+import { z as z5 } from "zod";
+var text4 = z5.string().refine((s) => !!s.trim() && !s.includes("\0"));
+var path = text4.refine((s) => !s.includes("\\") && !s.includes(":") && s.split("/").every((p) => !!p && p !== "." && p !== ".."), "Use a normalized relative file path.");
+var unique = (values) => new Set(values.map((v) => v.id)).size === values.length;
+var CartridgeDeclaration = z5.object({
+  version: z5.literal(1),
+  spans: z5.array(z5.enum(["ground", "rumen"])),
+  materials: z5.array(z5.object({ id: text4, path, purpose: text4 }).strict()).refine(unique),
+  rules: z5.array(z5.object({ id: text4, constraint: text4, kind: z5.enum(["forbid-text", "max-lines"]), suffix: text4.optional() }).strict()).refine(unique)
+}).strict();
+var ProposedAction = z5.object({
+  kind: z5.enum(["write", "verification"]),
+  files: z5.array(z5.object({ path, content: z5.string() }).strict()).nonempty().refine((files) => new Set(files.map((f) => f.path)).size === files.length, "Files must have distinct paths.")
+}).strict();
+var CheckEvaluation = z5.object({
+  version: z5.literal(1),
+  decision: z5.enum(["allow", "deny"]),
+  reason: z5.string(),
+  actionDigest: z5.string(),
+  coverage: z5.literal("supplied-content-only"),
+  findings: z5.array(z5.object({
+    ruleId: z5.string(),
+    constraint: z5.string(),
+    path: z5.string(),
+    status: z5.enum(["pass", "fail", "not-applicable"]),
+    reason: z5.string(),
+    sha256: z5.string(),
+    lines: z5.number().optional()
+  }))
+});
+var CartridgeCheck = z5.object({
+  id: z5.string(),
+  handoffId: z5.string(),
+  at: z5.string(),
+  actor: z5.object({ kind: z5.enum(["operator", "agent"]), label: z5.string() }),
+  evaluation: CheckEvaluation
+});
+var SelectedMaterial = z5.object({
+  id: z5.string(),
+  path: z5.string(),
+  purpose: z5.string(),
+  packageIdentity: z5.string(),
+  sha256: z5.string(),
+  bytes: z5.number(),
+  encoding: z5.enum(["utf8", "base64"]),
+  content: z5.string()
+});
+var fail5 = (message2, context2 = {}) => {
+  throw new MadeWellError({
+    code: "portable_invalid",
+    message: message2,
+    context: context2,
+    next: [{ run: "inspect_work", why: "Inspect pinned method constraints and recover pending work before revising intent." }]
+  });
+};
+function cartridgeOf(node) {
+  if (node.method?.kind !== "skill" || node.method.args.cartridge === void 0) return void 0;
+  const parsed = CartridgeDeclaration.safeParse(node.method.args.cartridge);
+  if (!parsed.success) return fail5("Invalid optional cartridge declaration.", { address: node.address, problems: parsed.error.issues });
+  for (const rule of parsed.data.rules) {
+    const value = node.constraints[rule.constraint]?.value;
+    if (rule.kind === "max-lines" ? typeof value !== "number" || !Number.isSafeInteger(value) || value < 1 : typeof value !== "string" || !value.length) {
+      fail5("Cartridge rule needs a compatible recorded constraint.", { address: node.address, rule });
+    }
+  }
+  return parsed.data;
+}
+function selectMaterial(node, packages, ids2) {
+  const declaration = cartridgeOf(node);
+  if (!declaration) {
+    if (ids2 !== void 0) fail5("This method declares no selectable cartridge material.");
+    return void 0;
+  }
+  const selected = ids2 ?? declaration.materials.map((m) => m.id);
+  if (new Set(selected).size !== selected.length || selected.some((id2) => !declaration.materials.some((m) => m.id === id2))) fail5("Select distinct declared material IDs.", { ids: selected });
+  const packageIdentity = node.method.kind === "skill" ? node.method.package.identity : "";
+  return selected.map((id2) => {
+    const material = declaration.materials.find((m) => m.id === id2);
+    const file = packages[packageIdentity]?.find((f) => f.path === material.path);
+    if (!file) return fail5("Declared material is not retained runtime support.", { address: node.address, material });
+    return { ...file, ...material, packageIdentity };
+  });
+}
+var digest3 = (content) => createHash10("sha256").update(content).digest("hex");
+function evaluateAction(node, input) {
+  const parsed = ProposedAction.safeParse(input);
+  if (!parsed.success) return fail5("Invalid proposed action.", { problems: parsed.error.issues });
+  const declaration = cartridgeOf(node);
+  if (!declaration?.rules.length) return fail5("This method declares no deterministic rules.", { address: node.address });
+  const action = parsed.data;
+  const findings = declaration.rules.flatMap((rule) => action.files.map((file) => {
+    const value = node.constraints[rule.constraint].value;
+    const lines2 = file.content === "" ? 0 : file.content.split(/\r\n|\r|\n/).length - (/[\r\n]$/.test(file.content) ? 1 : 0);
+    const applicable = !rule.suffix || file.path.endsWith(rule.suffix);
+    const passed = rule.kind === "max-lines" ? lines2 <= value : !file.content.includes(value);
+    return {
+      ruleId: rule.id,
+      constraint: rule.constraint,
+      path: file.path,
+      sha256: digest3(file.content),
+      status: !applicable ? "not-applicable" : passed ? "pass" : "fail",
+      reason: !applicable ? `Path does not match suffix ${rule.suffix}.` : rule.kind === "max-lines" ? `${lines2} lines; maximum ${value}.` : passed ? "Forbidden text is absent." : "Content contains the forbidden text.",
+      ...rule.kind === "max-lines" ? { lines: lines2 } : {}
+    };
+  }));
+  const denied = findings.some((f) => f.status === "fail");
+  return {
+    version: 1,
+    decision: denied ? "deny" : "allow",
+    reason: denied ? "One or more recorded constraints failed." : "No applicable recorded constraint failed.",
+    actionDigest: digest3(JSON.stringify(action)),
+    coverage: "supplied-content-only",
+    findings
+  };
+}
+
 // src/portable-work.ts
-var text4 = z5.string().refine((s) => !!s.trim() && !s.includes("\0"), "Nonblank text without NUL is required.");
-var id = z5.number().int().positive().max(Number.MAX_SAFE_INTEGER);
-var revision2 = z5.string().regex(/^[a-f0-9]{64}$/);
+var text5 = z6.string().refine((s) => !!s.trim() && !s.includes("\0"), "Nonblank text without NUL is required.");
+var id = z6.number().int().positive().max(Number.MAX_SAFE_INTEGER);
+var revision2 = z6.string().regex(/^[a-f0-9]{64}$/);
 var target = { itemId: id };
-var mutation = { ...target, requestId: text4, revision: revision2, actor: BrainstormActor };
-var selection = { config: text4.optional(), override: text4.optional() };
-var CapturePortableInput = z5.object({ requestId: text4, actor: BrainstormActor, source: text4, title: text4.optional(), objective: text4.optional(), component: text4, ...selection }).strict();
-var InspectPortableInput = z5.object(target).strict();
-var PreparePortableInput = z5.object({ ...mutation, context: z5.string().refine((s) => !s.includes("\0")).optional(), outputLength: text4.optional(), effort: z5.unknown().optional() }).strict();
-var PortableResult = z5.object({ artifact: text4, sources: z5.array(text4), decisions: z5.array(text4), unknowns: z5.array(text4), contribution: z5.unknown().optional(), performedEffort: text4, performedWork: text4.optional() }).strict();
-var RecordPortableInput = z5.object({ ...mutation, handoffId: text4, result: PortableResult }).strict();
-var ExchangePortableInput = z5.object({ ...mutation, handoffId: text4, action: ExchangeAction }).strict();
-var ids = z5.array(id).nonempty().refine((values) => new Set(values).size === values.length, "Selection must contain distinct explicit IDs.");
-var PreviewPortableInput = z5.object({ ...target, ids }).strict();
-var PromotePortableInput = z5.object({ ...mutation, ids, candidateRevisions: z5.record(z5.string(), revision2) }).strict();
-var ReplacePortableInput = z5.object({ ...mutation, reason: text4, ...selection }).strict();
+var mutation = { ...target, requestId: text5, revision: revision2, actor: BrainstormActor };
+var selection = { config: text5.optional(), override: text5.optional() };
+var CapturePortableInput = z6.object({ requestId: text5, actor: BrainstormActor, source: text5, title: text5.optional(), objective: text5.optional(), component: text5, ...selection }).strict();
+var InspectPortableInput = z6.object(target).strict();
+var PreparePortableInput = z6.object({ ...mutation, context: z6.string().refine((s) => !s.includes("\0")).optional(), outputLength: text5.optional(), effort: z6.unknown().optional(), materialIds: z6.array(text5).optional() }).strict();
+var CheckPortableInput = z6.object({ ...mutation, handoffId: text5, action: ProposedAction }).strict();
+var PortableResult = z6.object({ artifact: text5, sources: z6.array(text5), decisions: z6.array(text5), unknowns: z6.array(text5), contribution: z6.unknown().optional(), performedEffort: text5, performedWork: text5.optional() }).strict();
+var RecordPortableInput = z6.object({ ...mutation, handoffId: text5, result: PortableResult }).strict();
+var ExchangePortableInput = z6.object({ ...mutation, handoffId: text5, action: ExchangeAction }).strict();
+var ids = z6.array(id).nonempty().refine((values) => new Set(values).size === values.length, "Selection must contain distinct explicit IDs.");
+var PreviewPortableInput = z6.object({ ...target, ids }).strict();
+var PromotePortableInput = z6.object({ ...mutation, ids, candidateRevisions: z6.record(z6.string(), revision2) }).strict();
+var ReplacePortableInput = z6.object({ ...mutation, reason: text5, ...selection }).strict();
 var recovery2 = [{ run: "inspect_work", why: "Inspect saved work before revising intent. Recover uncertain outcomes using the original requestId and exact body; never automatically choose a new ID." }];
-var fail5 = (message2, context2 = {}) => new MadeWellError({ code: "portable_invalid", message: message2, context: context2, next: recovery2 });
-var asError = (cause) => cause instanceof MadeWellError ? new MadeWellError({ code: cause.code, message: cause.message, context: cause.context, next: cause.next.length ? cause.next : recovery2, ...cause.cause ? { cause: cause.cause } : {} }) : fail5("Portable work operation failed.", { reason: String(cause) });
+var fail6 = (message2, context2 = {}) => new MadeWellError({ code: "portable_invalid", message: message2, context: context2, next: recovery2 });
+var asError = (cause) => cause instanceof MadeWellError ? new MadeWellError({ code: cause.code, message: cause.message, context: cause.context, next: cause.next.length ? cause.next : recovery2, ...cause.cause ? { cause: cause.cause } : {} }) : fail6("Portable work operation failed.", { reason: String(cause) });
 var attempt2 = (run) => Effect13.try({ try: run, catch: asError });
 var decode3 = (schema, input) => {
   const parsed = schema.safeParse(input);
-  if (!parsed.success) throw fail5("Input does not match the portable operation contract.", { problems: parsed.error.issues });
+  if (!parsed.success) throw fail6("Input does not match the portable operation contract.", { problems: parsed.error.issues });
   return parsed.data;
 };
 var leaves = (node) => node.method ? [node] : (node.children ?? []).flatMap(leaves);
@@ -3711,11 +3830,11 @@ function lineage(root) {
     const outputs = /* @__PURE__ */ new Map([["$input", input]]);
     for (const child of node.children ?? []) {
       const source = node.wiring?.inputs[child.id], predecessors = source === void 0 ? void 0 : outputs.get(source);
-      if (!predecessors) throw fail5("Pinned child input has no earlier sibling output or parent input.", { address: child.address, source });
+      if (!predecessors) throw fail6("Pinned child input has no earlier sibling output or parent input.", { address: child.address, source });
       outputs.set(child.id, visit(child, predecessors));
     }
     const output = node.wiring?.output, selected = output === void 0 ? void 0 : outputs.get(output);
-    if (!selected || output === "$input") throw fail5("Pinned group output has no selected child.", { address: node.address, output });
+    if (!selected || output === "$input") throw fail6("Pinned group output has no selected child.", { address: node.address, output });
     return selected;
   };
   visit(root, []);
@@ -3730,32 +3849,32 @@ function discoveryAncestry(node, prior) {
   if (job) {
     const jobs2 = Object.values(discoveryContracts), expected = jobs2.slice(0, jobs2.indexOf(job));
     if (recognized.length !== expected.length || recognized.some((previous, index) => previous.job !== expected[index])) {
-      throw fail5("Discovery requires exactly its ordered accepted predecessor contracts in the wired ancestry; missing, out-of-order or duplicate contracts cannot be supplied by independent siblings.", { address: node.address, job, recognized, expected });
+      throw fail6("Discovery requires exactly its ordered accepted predecessor contracts in the wired ancestry; missing, out-of-order or duplicate contracts cannot be supplied by independent siblings.", { address: node.address, job, recognized, expected });
     }
   }
   return recognized;
 }
 function scopedResults(state, node, available = state.results) {
   const prior = lineage(state.selection.root).get(node.address);
-  if (!prior) throw fail5("The saved handoff occurrence is absent from the pinned selection.", { address: node.address });
+  if (!prior) throw fail6("The saved handoff occurrence is absent from the pinned selection.", { address: node.address });
   return prior.map((previous) => {
     const matches = available.filter((result) => result.address === previous.address && result.output === previous.output);
-    if (matches.length !== 1) throw fail5("Wired predecessor requires exactly one accepted saved result.", { address: node.address, predecessor: previous.address, matches: matches.length });
+    if (matches.length !== 1) throw fail6("Wired predecessor requires exactly one accepted saved result.", { address: node.address, predecessor: previous.address, matches: matches.length });
     return matches[0];
   });
 }
 function scoped(store, root, itemId2) {
   const item = store.get(itemId2);
   if (!item) throw new MadeWellError({ code: "item_not_found", message: "No work item has this number.", context: { id: itemId2 }, next: recovery2 });
-  if (item.workspace !== root || item.portable?.root !== root || item.portable.version !== 1) throw fail5("This is not portable work in the explicitly granted root.", { itemId: itemId2, root });
+  if (item.workspace !== root || item.portable?.root !== root || item.portable.version !== 1) throw fail6("This is not portable work in the explicitly granted root.", { itemId: itemId2, root });
   return item;
 }
 function mutable2(item) {
   if (item.status !== "open" || item.execution.mode !== "external" || !quiescent(item) || item.pack || item.job || item.hold || item.completion || item.blockers.some((b) => !b.resolvedAt)) {
-    throw fail5("Only open, unblocked, quiescent external work can change.", { itemId: item.id, status: item.status });
+    throw fail6("Only open, unblocked, quiescent external work can change.", { itemId: item.id, status: item.status });
   }
 }
-function snapshot(item) {
+function snapshot(item, fullMaterial = false) {
   const nodes = leaves(item.portable.selection.root), next = nodes[item.portable.results.length];
   const pending = item.portable.handoffs.find((handoff) => !item.portable.results.some((result) => result.handoffId === handoff.id));
   const exchange = pending && item.portable.exchanges?.[pending.id];
@@ -3771,13 +3890,13 @@ function snapshot(item) {
     title: item.title,
     objective: item.objective,
     status: item.status,
-    portable: item.portable,
+    portable: !fullMaterial && pending?.selectedMaterial !== void 0 ? { ...item.portable, packages: { ...item.portable.packages, ...pending.packages } } : item.portable,
     executionAuthorized: false,
     independentlyVerified: false,
     owner: item.execution.owner,
     activity: "not-running",
     nextAction: exchangeAction ?? (pending ? `Recover saved handoff ${pending.id}; no performer is running.` : next ? `Prepare ${next.address}` : "Inspect recorded contributions; no execution or independent completion is implied."),
-    resources: ["source", "handoffs", "results", "packages", "selection", "exchanges", "refusals"].map((kind) => ({ uri: `madewell://work/items/${item.id}/${kind}`, mimeType: "application/json" }))
+    resources: ["source", "handoffs", "results", "packages", "selection", "exchanges", "checks", "refusals"].map((kind) => ({ uri: `madewell://work/items/${item.id}/${kind}`, mimeType: "application/json" }))
   };
 }
 function request2(store, root, requestId, operation, itemId2, input, at, run) {
@@ -3795,7 +3914,7 @@ function request2(store, root, requestId, operation, itemId2, input, at, run) {
         return { root, itemId: itemId2, error: refusal };
       }
     });
-    if (saved.root !== root) throw fail5("Receipt belongs to a different material scope.", { root });
+    if (saved.root !== root) throw fail6("Receipt belongs to a different material scope.", { root });
     if (store.get(saved.itemId)) scoped(store, root, saved.itemId);
     return saved;
   });
@@ -3834,17 +3953,18 @@ function external(root, source, title, objective, actor2, at) {
   };
 }
 function pin(selection2, root) {
-  if (!selection2.complete) throw fail5("Selected composition has unavailable methods; no successful placeholder was saved.", { diagnostics: selection2.diagnostics });
+  if (!selection2.complete) throw fail6("Selected composition has unavailable methods; no successful placeholder was saved.", { diagnostics: selection2.diagnostics });
   const prior = lineage(selection2.root);
   const packages = {};
   for (const node of leaves(selection2.root)) {
     discoveryAncestry(node, prior.get(node.address));
     const method = node.method;
     if (method.kind !== "skill") continue;
-    if (Object.keys(method.args).some((key) => key !== "effort" && key !== "effortRecipes")) throw fail5("Unsupported method arguments were not reinterpreted as effort.", { address: node.address, args: method.args });
+    if (Object.keys(method.args).some((key) => key !== "effort" && key !== "effortRecipes" && key !== "cartridge")) throw fail6("Unsupported method arguments were not reinterpreted as effort.", { address: node.address, args: method.args });
+    cartridgeOf(node);
     for (const pkg of [method.package, ...method.companions ?? []]) {
       const grant = [root, brainstormSeedRoot, methodLibraryRoot].find((grant2) => pkg.origin === grant2 || pkg.origin.startsWith(grant2.endsWith("/") ? grant2 : grant2 + "/"));
-      if (!grant) throw fail5("The selected package has no authorized material grant.", { address: node.address, origin: pkg.origin });
+      if (!grant) throw fail6("The selected package has no authorized material grant.", { address: node.address, origin: pkg.origin });
       packages[pkg.identity] = pkg.manifest.filter((f) => f.path === "SKILL.md" || f.path.startsWith("references/") || f.path.startsWith("assets/") || f.path.startsWith("scripts/") || /^(LICENSE|NOTICE)(\.(txt|md))?$/.test(f.path)).map((file) => {
         const bytes2 = readSkillFile(grant, pkg, file.path);
         try {
@@ -3854,6 +3974,7 @@ function pin(selection2, root) {
         }
       });
     }
+    selectMaterial(node, packages);
   }
   return packages;
 }
@@ -3870,7 +3991,7 @@ function effortRecipe(node, packages, requested, selection2) {
   });
   const brainstorm = method.bindingOrigin === "builtin:brainstorm-seed";
   const effort = brainstorm ? packages[method.package.identity]?.find((file) => file.path === "references/effort.md") : void 0;
-  if (brainstorm && (!effort || effort.encoding !== "utf8")) throw fail5("Pinned Brainstorm effort instructions are unavailable.", { address: node.address });
+  if (brainstorm && (!effort || effort.encoding !== "utf8")) throw fail6("Pinned Brainstorm effort instructions are unavailable.", { address: node.address });
   const canonical2 = method.args.effortRecipes === void 0 ? null : /^builtin:method-library@([a-f0-9]{40})$/.exec(method.bindingOrigin);
   return resolveManagedEffort({
     requested,
@@ -3889,7 +4010,7 @@ function retainSelection(selection2, packages) {
     return {
       ...retained,
       manifestScope: "retained-runtime",
-      manifest: packages[pkg.identity].map(({ path, bytes: bytes2, sha256 }) => ({ path, bytes: bytes2, sha256 }))
+      manifest: packages[pkg.identity].map(({ path: path2, bytes: bytes2, sha256 }) => ({ path: path2, bytes: bytes2, sha256 }))
     };
   };
   const retainNode = (node) => ({
@@ -3933,9 +4054,9 @@ function candidates(store, parent, contribution, actor2, at) {
 }
 function preview(store, parent, chosen) {
   const selected = chosen.map((itemId2) => {
-    if (!parent.portable.candidates.includes(itemId2)) throw fail5("Selection names an item outside this discovery.", { itemId: itemId2 });
+    if (!parent.portable.candidates.includes(itemId2)) throw fail6("Selection names an item outside this discovery.", { itemId: itemId2 });
     const candidate = store.get(itemId2);
-    if (candidate.workspace !== parent.workspace || candidate.discovery !== parent.id || candidate.status !== "candidate") throw fail5("Selection requires current unpromoted candidates in this scope.", { itemId: itemId2 });
+    if (candidate.workspace !== parent.workspace || candidate.discovery !== parent.id || candidate.status !== "candidate") throw fail6("Selection requires current unpromoted candidates in this scope.", { itemId: itemId2 });
     return { itemId: itemId2, revision: revisionOf(candidate), title: candidate.title, prerequisites: candidate.relationships.after.map((itemId3) => ({ itemId: itemId3, selected: chosen.includes(itemId3), completed: store.get(itemId3)?.status === "completed" })) };
   });
   return { selected, executionAuthorized: false, implicitPrerequisites: false };
@@ -3960,7 +4081,7 @@ function operations2(root) {
   });
   const inspect2 = Effect13.fn("mw.inspectPortableWork")(function* (input) {
     const i = yield* attempt2(() => decode3(InspectPortableInput, input)), store = yield* Store;
-    return yield* attempt2(() => snapshot(scoped(store, root, i.itemId)));
+    return yield* attempt2(() => snapshot(scoped(store, root, i.itemId), true));
   });
   const prepare = Effect13.fn("mw.preparePortableWork")(function* (input) {
     const i = yield* attempt2(() => decode3(PreparePortableInput, input));
@@ -3972,14 +4093,16 @@ function operations2(root) {
         const item2 = current;
         mutable2(item2);
         const saved = item2.portable, node = leaves(retainSelection(saved.selection, saved.packages).root)[saved.results.length];
-        if (!node) throw fail5("Every selected occurrence already has a recorded result.", { itemId: i.itemId });
-        if (saved.handoffs.some((h) => !saved.results.some((r) => r.handoffId === h.id))) throw fail5("Recover the pending handoff instead of preparing another attempt.", { itemId: i.itemId });
+        if (!node) throw fail6("Every selected occurrence already has a recorded result.", { itemId: i.itemId });
+        if (saved.handoffs.some((h) => !saved.results.some((r) => r.handoffId === h.id))) throw fail6("Recover the pending handoff instead of preparing another attempt.", { itemId: i.itemId });
         const recipe = effortRecipe(node, saved.packages, i.effort, saved.selection);
         const effortAuthorization = authorizeManagedEffort(policy, recipe, { root, storeScope: store.path, revision: revisionOf(item2) });
         const method = node.method, selected = method.kind === "skill" ? [method.package, ...method.companions ?? []] : [];
         const discoveryJob = discoveryContracts[node.output], priorResults = scopedResults(saved, node);
         discoveryAncestry(node, priorResults);
         const predecessorHandoffs = new Set(priorResults.map((result) => result.handoffId));
+        const selectedMaterial = selectMaterial(node, saved.packages, i.materialIds);
+        const selectedPaths = new Set(selectedMaterial?.map((material) => material.path));
         const handoff = {
           id: randomUUID4(),
           at,
@@ -3990,7 +4113,8 @@ function operations2(root) {
           priorInputs: saved.handoffs.flatMap((h) => !predecessorHandoffs.has(h.id) || h.context === null ? [] : [{ handoffId: h.id, actor: h.actor, context: h.context }]),
           priorResults,
           priorExchanges: Object.values(saved.exchanges ?? {}).filter((exchange2) => predecessorHandoffs.has(exchange2.handoffId)),
-          packages: Object.fromEntries(selected.map((pkg) => [pkg.identity, saved.packages[pkg.identity]])),
+          packages: Object.fromEntries(selected.map((pkg) => [pkg.identity, saved.packages[pkg.identity].filter((file) => selectedMaterial === void 0 || pkg.identity !== (method.kind === "skill" ? method.package.identity : "") || file.path === "SKILL.md" || selectedPaths.has(file.path))])),
+          ...selectedMaterial === void 0 ? {} : { selectedMaterial },
           requestedEffort: i.effort === void 0 ? null : i.effort,
           effectiveEffort: recipe.effective,
           recipe,
@@ -4013,11 +4137,27 @@ function operations2(root) {
         const item2 = current;
         mutable2(item2);
         const saved = item2.portable, handoff = saved.handoffs.at(-1);
-        if (!handoff || handoff.id !== i.handoffId || saved.results.some((result) => result.handoffId === i.handoffId)) throw fail5("Exchange must name the current unrecorded saved handoff.", { handoffId: i.handoffId });
+        if (!handoff || handoff.id !== i.handoffId || saved.results.some((result) => result.handoffId === i.handoffId)) throw fail6("Exchange must name the current unrecorded saved handoff.", { handoffId: i.handoffId });
         const exchange2 = transitionExchange(saved.exchanges?.[handoff.id], i.action, { handoffId: handoff.id, originator: handoff.actor, actor: i.actor, at });
         return { ...item2, portable: { ...saved, exchanges: { ...saved.exchanges, [handoff.id]: exchange2 } }, updated: at };
       });
       return { ...snapshot(item), exchange: item.portable.exchanges[i.handoffId] };
+    }));
+  });
+  const check = Effect13.fn("mw.checkPortableAction")(function* (input) {
+    const i = yield* attempt2(() => decode3(CheckPortableInput, input));
+    yield* assertWritable();
+    const store = yield* Store, at = new Date(yield* Clock5.currentTimeMillis).toISOString();
+    return yield* attempt2(() => request2(store, root, i.requestId, "check_work", i.itemId, i, at, () => {
+      const item = store.transition(i.itemId, i.revision, "portable-checked", { input: i }, (current) => {
+        const item2 = current;
+        mutable2(item2);
+        const saved = item2.portable, handoff = saved.handoffs.at(-1);
+        if (!handoff || handoff.id !== i.handoffId || saved.results.some((r) => r.handoffId === handoff.id)) throw fail6("Check must name the current unrecorded handoff.", { handoffId: i.handoffId });
+        const check2 = { id: randomUUID4(), handoffId: handoff.id, actor: i.actor, at, evaluation: evaluateAction(handoff.node, i.action) };
+        return { ...item2, portable: { ...saved, checks: [...saved.checks ?? [], check2] }, updated: at };
+      });
+      return { ...snapshot(item), check: item.portable.checks.at(-1) };
     }));
   });
   const record = Effect13.fn("mw.recordPortableWork")(function* (input) {
@@ -4029,15 +4169,15 @@ function operations2(root) {
         const item2 = current;
         mutable2(item2);
         const saved = item2.portable, handoff = saved.handoffs.at(-1);
-        if (!handoff || handoff.id !== i.handoffId || saved.results.some((r) => r.handoffId === i.handoffId)) throw fail5("Result must name the current unrecorded saved handoff.", { handoffId: i.handoffId });
+        if (!handoff || handoff.id !== i.handoffId || saved.results.some((r) => r.handoffId === i.handoffId)) throw fail6("Result must name the current unrecorded saved handoff.", { handoffId: i.handoffId });
         const exchange2 = saved.exchanges?.[handoff.id];
-        if (exchange2 && exchange2.status !== "ready") throw fail5("The saved exchange must reach recipient confirmation before recording this result.", { handoffId: handoff.id, status: exchange2.status, answeredTurns: exchange2.answeredTurns, pendingQuestionIds: exchange2.pendingQuestionIds });
+        if (exchange2 && exchange2.status !== "ready") throw fail6("The saved exchange must reach recipient confirmation before recording this result.", { handoffId: handoff.id, status: exchange2.status, answeredTurns: exchange2.answeredTurns, pendingQuestionIds: exchange2.pendingQuestionIds });
         assertPerformedEffort(i.result.performedEffort, handoff.effectiveEffort, handoff.recipe);
         const job = discoveryContracts[handoff.node.output];
         if (job) {
-          if (i.result.contribution?.discoveryContract !== "2") throw fail5("Portable discovery requires contribution contract 2.", { output: handoff.node.output });
+          if (i.result.contribution?.discoveryContract !== "2") throw fail6("Portable discovery requires contribution contract 2.", { output: handoff.node.output });
           const validation = validateDiscoveryContribution(job, i.result.contribution, acceptedDiscovery(handoff.node, scopedResults(saved, handoff.node, handoff.priorResults)), { handoff: true });
-          if (!validation.ok) throw fail5("Discovery contribution does not conserve its accepted inputs.", { issues: validation.issues });
+          if (!validation.ok) throw fail6("Discovery contribution does not conserve its accepted inputs.", { issues: validation.issues });
         }
         const recorded = { id: randomUUID4(), at, actor: i.actor, handoffId: handoff.id, address: handoff.node.address, output: handoff.node.output, result: i.result, validation: "contract-accepted-not-independently-verified" };
         return { ...item2, portable: { ...saved, results: [...saved.results, recorded], candidates: job === "discover" ? [...saved.candidates, ...candidates(store, item2, i.result.contribution, i.actor, at)] : saved.candidates }, updated: at };
@@ -4057,7 +4197,7 @@ function operations2(root) {
       const parent = scoped(store, root, i.itemId);
       mutable2(parent);
       const selected = preview(store, parent, i.ids);
-      if (Object.keys(i.candidateRevisions).length !== i.ids.length || selected.selected.some((c) => i.candidateRevisions[String(c.itemId)] !== c.revision)) throw fail5("Promotion requires exactly the current revision of every selected candidate.", { selected });
+      if (Object.keys(i.candidateRevisions).length !== i.ids.length || selected.selected.some((c) => i.candidateRevisions[String(c.itemId)] !== c.revision)) throw fail6("Promotion requires exactly the current revision of every selected candidate.", { selected });
       const updated = store.transition(parent.id, i.revision, "portable-promoted", { input: i }, (current) => ({ ...current, updated: at }));
       for (const candidate of selected.selected) store.transition(candidate.itemId, candidate.revision, "portable-selected", { discovery: parent.id, actor: i.actor }, (item) => ({
         ...item,
@@ -4090,7 +4230,7 @@ function operations2(root) {
       } })));
       const next = leaves(selected.root);
       const frozenEffort = (selection2) => (selection2.effort ?? []).filter((choice) => [...attempted].some((address) => choice.address === "/" || address === choice.address || address.startsWith(choice.address + "/")));
-      if (JSON.stringify(frozenEffort(selected)) !== JSON.stringify(frozenEffort(current.portable.selection))) throw fail5("Replacement changes effort expansion governing an attempted occurrence; prepared work remains pinned.", { attempted: [...attempted] });
+      if (JSON.stringify(frozenEffort(selected)) !== JSON.stringify(frozenEffort(current.portable.selection))) throw fail6("Replacement changes effort expansion governing an attempted occurrence; prepared work remains pinned.", { attempted: [...attempted] });
       const enclosing = (node) => ({
         address: node.address,
         input: node.input,
@@ -4098,7 +4238,7 @@ function operations2(root) {
         constraints: node.constraints,
         ...attempted.has(node.address) ? { identity: node.identity } : attempted.size ? { wiring: node.wiring, children: node.children?.filter((child) => [...attempted].some((address) => address === child.address || address.startsWith(child.address + "/"))).map(enclosing) } : {}
       });
-      if (JSON.stringify(enclosing(selected.root)) !== JSON.stringify(enclosing(current.portable.selection.root)) || old.some((node, index) => attempted.has(node.address) && (next[index]?.identity !== node.identity || next[index]?.address !== node.address))) throw fail5("Replacement changes an attempted occurrence or enclosing contract/wiring; historical inputs remain pinned.", { attempted: [...attempted] });
+      if (JSON.stringify(enclosing(selected.root)) !== JSON.stringify(enclosing(current.portable.selection.root)) || old.some((node, index) => attempted.has(node.address) && (next[index]?.identity !== node.identity || next[index]?.address !== node.address))) throw fail6("Replacement changes an attempted occurrence or enclosing contract/wiring; historical inputs remain pinned.", { attempted: [...attempted] });
       const packages = pin(selected, root);
       const preserve = (node) => attempted.has(node.address) ? old.find((previous) => previous.address === node.address) : node.children ? { ...node, children: node.children.map(preserve) } : node;
       const retained = retainSelection(selected, packages);
@@ -4110,16 +4250,17 @@ function operations2(root) {
     }));
   });
   const readResource = Effect13.fn("mw.readPortableResource")(function* (uri) {
-    const match = /^madewell:\/\/work\/items\/([1-9][0-9]*)\/(source|handoffs|results|packages|selection|exchanges|refusals)$/.exec(uri);
-    if (!match) return yield* Effect13.fail(fail5("Unknown saved work resource.", { uri }));
+    const match = /^madewell:\/\/work\/items\/([1-9][0-9]*)\/(source|handoffs|results|packages|selection|exchanges|checks|refusals)$/.exec(uri);
+    if (!match) return yield* Effect13.fail(fail6("Unknown saved work resource.", { uri }));
     const store = yield* Store;
     return yield* attempt2(() => {
       const item = scoped(store, root, decode3(InspectPortableInput, { itemId: Number(match[1]) }).itemId), kind = match[2];
       if (kind === "refusals") return { itemId: item.id, refusals: store.events(item.id).filter((event) => event.kind === "portable-refused").map(({ seq, at, data }) => ({ seq, at, data })) };
+      if (kind === "checks") return { itemId: item.id, checks: item.portable.checks ?? [] };
       return { itemId: item.id, [kind]: kind === "source" ? item.source : kind === "exchanges" ? item.portable.exchanges ?? {} : item.portable[kind] };
     });
   });
-  return { capture, inspect: inspect2, prepare, exchange, record, preview: previewSelection, promote, replace, readResource };
+  return { capture, inspect: inspect2, prepare, exchange, check, record, preview: previewSelection, promote, replace, readResource };
 }
 var PortableWork = class extends Context6.Service()("madewell/PortableWork") {
 };
@@ -4140,8 +4281,8 @@ var recovery3 = [{
 var failure2 = (cause) => cause instanceof MadeWellError ? cause : new MadeWellError({ code: "mcp_failed", message: "Local MCP telemetry failed.", context: { reason: String(cause) }, next: recovery3 });
 var missing = (cause) => typeof cause === "object" && cause !== null && "code" in cause && cause.code === "ENOENT";
 var sameFile = (left, right) => left.dev === right.dev && left.ino === right.ino;
-function canonicalDestination(path) {
-  let existing = resolve6(path);
+function canonicalDestination(path2) {
+  let existing = resolve6(path2);
   const remaining = [];
   let appearanceRetries = 0;
   for (; ; ) {
@@ -4169,9 +4310,9 @@ function canonicalDestination(path) {
     }
   }
 }
-function identityAt(path) {
+function identityAt(path2) {
   try {
-    return statSync(path, { bigint: true });
+    return statSync(path2, { bigint: true });
   } catch (cause) {
     if (missing(cause)) return void 0;
     throw cause;
@@ -4181,7 +4322,7 @@ function assertTelemetryStoreSeparation(storePath, file, fd) {
   const storeCanonical = canonicalDestination(storePath);
   const telemetryCanonical = file === void 0 ? void 0 : canonicalDestination(file);
   const telemetryIdentity = fd === void 0 ? file === void 0 ? void 0 : identityAt(file) : fstatSync4(fd, { bigint: true });
-  const targets = new Set([storePath, storeCanonical].flatMap((path) => ["", "-wal", "-shm", "-journal"].map((suffix) => path + suffix)));
+  const targets = new Set([storePath, storeCanonical].flatMap((path2) => ["", "-wal", "-shm", "-journal"].map((suffix) => path2 + suffix)));
   for (const target2 of targets) {
     const targetCanonical = canonicalDestination(target2), targetIdentity = identityAt(target2);
     if (telemetryCanonical === targetCanonical || telemetryIdentity && targetIdentity && sameFile(telemetryIdentity, targetIdentity)) {
@@ -4292,7 +4433,7 @@ async function openTelemetry(storePath, file, now) {
             }
             const method = ["initialize", "server/discover", "ping", "tools/list", "tools/call", "resources/list", "resources/templates/list", "resources/read", "skills/list", "skills/get"].includes(message2.method) ? message2.method : "other";
             const requestedTool = message2.method === "tools/call" ? message2.params?.name : void 0;
-            const tool = typeof requestedTool === "string" && ["catalog_brainstorm", "capture_brainstorm", "inspect_brainstorm", "prepare_brainstorm", "record_brainstorm", "capture_work", "inspect_work", "prepare_work", "record_work", "preview_work", "promote_work", "replace_work", "inspect_composition", "exchange_work"].includes(requestedTool) ? requestedTool : void 0;
+            const tool = typeof requestedTool === "string" && ["catalog_brainstorm", "capture_brainstorm", "inspect_brainstorm", "prepare_brainstorm", "record_brainstorm", "capture_work", "inspect_work", "prepare_work", "record_work", "preview_work", "promote_work", "replace_work", "inspect_composition", "exchange_work", "check_work"].includes(requestedTool) ? requestedTool : void 0;
             const dimensions = { "mcp.method.name": method, ...tool ? { "gen_ai.tool.name": tool } : {} };
             const parent = message2.params?._meta?.traceparent;
             const matched = typeof parent === "string" ? /^00-([a-f0-9]{32})-([a-f0-9]{16})-([a-f0-9]{2})$/.exec(parent) : null;
@@ -4387,12 +4528,12 @@ var acquireBrainstormSkills = Effect15.fn("mw.acquireBrainstormSkills")(function
       for (const pkg of packages) {
         const paths = /* @__PURE__ */ new Set();
         for (const file of pkg.files) {
-          const path = file.path;
-          if (!(path === "SKILL.md" || path.startsWith("references/") || path.startsWith("assets/")) || path.includes("\\") || path.includes("\0") || path.split("/").some((segment) => !segment || segment.startsWith(".")) || paths.has(path)) {
-            throw failure3({ method: pkg.name, path, reason: "Only unique normalized runtime file paths are supported." });
+          const path2 = file.path;
+          if (!(path2 === "SKILL.md" || path2.startsWith("references/") || path2.startsWith("assets/")) || path2.includes("\\") || path2.includes("\0") || path2.split("/").some((segment) => !segment || segment.startsWith(".")) || paths.has(path2)) {
+            throw failure3({ method: pkg.name, path: path2, reason: "Only unique normalized runtime file paths are supported." });
           }
-          paths.add(path);
-          files2[`${pkg.name}/${path}`] = Buffer.from(file.content, "utf8");
+          paths.add(path2);
+          files2[`${pkg.name}/${path2}`] = Buffer.from(file.content, "utf8");
         }
         if (!paths.has("SKILL.md") || paths.size !== pkg.manifest.length || pkg.manifest.some((file) => !paths.has(file.path))) {
           throw failure3({ method: pkg.name, reason: "The shared runtime manifest and retained files are incomplete or inconsistent." });
@@ -4456,214 +4597,216 @@ var report = (error) => {
 };
 var trySync = (run) => Effect16.try({ try: run, catch: failure4 });
 var tryPromise = (run) => Effect16.tryPromise({ try: run, catch: failure4 });
-var requestStoreLayer = (path, readOnly, assertStoreSeparation) => Layer8.effect(Store, Effect16.acquireRelease(
+var requestStoreLayer = (path2, readOnly, assertStoreSeparation) => Layer8.effect(Store, Effect16.acquireRelease(
   Effect16.clockWith((clock) => trySync(() => {
-    if (readOnly) return openReadOnlyStore(path);
+    if (readOnly) return openReadOnlyStore(path2);
     assertStoreSeparation();
-    return openStore(path, { now: () => clock.currentTimeMillisUnsafe() });
+    return openStore(path2, { now: () => clock.currentTimeMillisUnsafe() });
   })),
   (store) => trySync(() => store.close()).pipe(Effect16.catch((error) => Effect16.sync(() => report(error))))
 ));
-var ItemId = z6.number().int().positive().max(Number.MAX_SAFE_INTEGER);
-var Revision = z6.string().regex(/^[a-f0-9]{64}$/);
-var BrainstormCatalogOutput = z6.object({
-  schemaVersion: z6.literal(1),
-  root: z6.string(),
-  component: z6.literal("/brainstorm"),
-  defaultMethods: z6.array(z6.string()),
-  defaultEffort: z6.literal("light"),
-  methods: z6.array(z6.object({ name: z6.string(), default: z6.boolean(), availability: z6.literal("validated-on-selection") })),
-  effort: z6.object({ light: z6.literal("free"), focused: z6.literal("trusted-policy-required"), deep: z6.literal("trusted-policy-required") }),
-  accessPolicy: z6.string(),
-  configuration: z6.string(),
-  resource: z6.literal("madewell://brainstorm/catalog"),
-  capabilities: z6.object({
-    materialRoot: z6.string(),
-    materialAccess: z6.literal("captured-source-and-pinned-selected-packages-only"),
-    managedEffort: z6.array(z6.string()),
-    execution: z6.literal(false),
-    promotion: z6.literal(false),
-    workerLaunch: z6.literal(false),
-    network: z6.literal(false),
-    arbitraryFileRead: z6.literal(false),
-    providerInference: z6.literal(false),
-    nativeSkills: z6.literal(false)
+var ItemId = z7.number().int().positive().max(Number.MAX_SAFE_INTEGER);
+var Revision = z7.string().regex(/^[a-f0-9]{64}$/);
+var BrainstormCatalogOutput = z7.object({
+  schemaVersion: z7.literal(1),
+  root: z7.string(),
+  component: z7.literal("/brainstorm"),
+  defaultMethods: z7.array(z7.string()),
+  defaultEffort: z7.literal("light"),
+  methods: z7.array(z7.object({ name: z7.string(), default: z7.boolean(), availability: z7.literal("validated-on-selection") })),
+  effort: z7.object({ light: z7.literal("free"), focused: z7.literal("trusted-policy-required"), deep: z7.literal("trusted-policy-required") }),
+  accessPolicy: z7.string(),
+  configuration: z7.string(),
+  resource: z7.literal("madewell://brainstorm/catalog"),
+  capabilities: z7.object({
+    materialRoot: z7.string(),
+    materialAccess: z7.literal("captured-source-and-pinned-selected-packages-only"),
+    managedEffort: z7.array(z7.string()),
+    execution: z7.literal(false),
+    promotion: z7.literal(false),
+    workerLaunch: z7.literal(false),
+    network: z7.literal(false),
+    arbitraryFileRead: z7.literal(false),
+    providerInference: z7.literal(false),
+    nativeSkills: z7.literal(false)
   })
 });
-var ResourceOutput = z6.object({ uri: z6.string(), mimeType: z6.string() }).passthrough();
-var FileOutput = z6.object({ path: z6.string(), bytes: z6.number().int().nonnegative(), sha256: Revision, content: z6.string() }).passthrough();
-var PriorInputOutput = z6.object({ handoffId: z6.string(), actor: BrainstormActor, context: z6.string() });
-var BrainstormPackageOutput = z6.object({
-  name: z6.string(),
+var ResourceOutput = z7.object({ uri: z7.string(), mimeType: z7.string() }).passthrough();
+var FileOutput = z7.object({ path: z7.string(), bytes: z7.number().int().nonnegative(), sha256: Revision, content: z7.string() }).passthrough();
+var PriorInputOutput = z7.object({ handoffId: z7.string(), actor: BrainstormActor, context: z7.string() });
+var BrainstormPackageOutput = z7.object({
+  name: z7.string(),
   identity: Revision,
-  origin: z6.string(),
-  instructions: z6.string(),
-  manifest: z6.array(FileOutput.omit({ content: true })),
-  files: z6.array(FileOutput),
-  frontmatter: z6.record(z6.string(), z6.unknown())
+  origin: z7.string(),
+  instructions: z7.string(),
+  manifest: z7.array(FileOutput.omit({ content: true })),
+  files: z7.array(FileOutput),
+  frontmatter: z7.record(z7.string(), z7.unknown())
 }).passthrough();
-var BrainstormRecordedOutput = z6.object({
-  id: z6.string(),
-  handoffId: z6.string(),
-  at: z6.string(),
+var BrainstormRecordedOutput = z7.object({
+  id: z7.string(),
+  handoffId: z7.string(),
+  at: z7.string(),
   actor: BrainstormActor,
-  validation: z6.literal("shape-accepted-not-independently-verified"),
+  validation: z7.literal("shape-accepted-not-independently-verified"),
   result: BrainstormResult
 });
-var EffortAuthorizationOutput = z6.object({ allowed: z6.literal(true), provenance: z6.string(), binding: z6.object({
-  root: z6.string(),
-  storeScope: z6.string(),
+var EffortAuthorizationOutput = z7.object({ allowed: z7.literal(true), provenance: z7.string(), binding: z7.object({
+  root: z7.string(),
+  storeScope: z7.string(),
   revision: Revision,
-  occurrence: z6.string(),
-  methodIdentity: z6.string(),
-  sourceIdentity: z6.string(),
+  occurrence: z7.string(),
+  methodIdentity: z7.string(),
+  sourceIdentity: z7.string(),
   recipeDigest: Revision
 }) });
-var BrainstormHandoffOutput = z6.object({
-  id: z6.string(),
+var BrainstormHandoffOutput = z7.object({
+  id: z7.string(),
   itemId: ItemId,
-  at: z6.string(),
+  at: z7.string(),
   actor: BrainstormActor,
-  component: z6.literal("/brainstorm"),
-  source: z6.string(),
-  context: z6.string().nullable(),
-  title: z6.string(),
-  objective: z6.string(),
-  methods: z6.array(z6.string()),
-  packages: z6.array(BrainstormPackageOutput),
-  priorInputs: z6.array(PriorInputOutput),
-  priorResults: z6.array(BrainstormRecordedOutput),
-  requestedEffort: z6.unknown(),
-  effectiveEffort: z6.string(),
-  outputLength: z6.string().nullable(),
+  component: z7.literal("/brainstorm"),
+  source: z7.string(),
+  context: z7.string().nullable(),
+  title: z7.string(),
+  objective: z7.string(),
+  methods: z7.array(z7.string()),
+  packages: z7.array(BrainstormPackageOutput),
+  priorInputs: z7.array(PriorInputOutput),
+  priorResults: z7.array(BrainstormRecordedOutput),
+  requestedEffort: z7.unknown(),
+  effectiveEffort: z7.string(),
+  outputLength: z7.string().nullable(),
   recipe: ResolvedEffort.optional(),
   effortAuthorization: EffortAuthorizationOutput.optional()
 }).passthrough();
-var ComponentOutput = z6.object({ address: z6.string(), id: z6.string(), identity: Revision, input: z6.string(), output: z6.string() }).passthrough();
-var SkillSelectionOutput = z6.object({
-  name: z6.string(),
+var ComponentOutput = z7.object({ address: z7.string(), id: z7.string(), identity: Revision, input: z7.string(), output: z7.string() }).passthrough();
+var SkillSelectionOutput = z7.object({
+  name: z7.string(),
   identity: Revision,
-  origin: z6.string(),
-  instructions: z6.string(),
-  frontmatter: z6.record(z6.string(), z6.unknown()),
-  manifest: z6.array(FileOutput.omit({ content: true })),
-  scope: z6.literal("runtime").optional()
+  origin: z7.string(),
+  instructions: z7.string(),
+  frontmatter: z7.record(z7.string(), z7.unknown()),
+  manifest: z7.array(FileOutput.omit({ content: true })),
+  scope: z7.literal("runtime").optional()
 });
 var ResolvedComponentOutput = ComponentOutput.extend({
-  purpose: z6.string(),
-  origin: z6.string(),
-  constraints: z6.record(z6.string(), z6.object({ value: z6.union([z6.string(), z6.number(), z6.boolean()]), origins: z6.array(z6.string()) })),
-  method: z6.discriminatedUnion("kind", [
-    z6.object({ kind: z6.literal("builtin"), origin: z6.string(), identity: Revision, definition: z6.record(z6.string(), z6.unknown()) }),
-    z6.object({
-      kind: z6.literal("skill"),
-      origin: z6.string(),
-      bindingOrigin: z6.string(),
+  purpose: z7.string(),
+  origin: z7.string(),
+  constraints: z7.record(z7.string(), z7.object({ value: z7.union([z7.string(), z7.number(), z7.boolean()]), origins: z7.array(z7.string()) })),
+  method: z7.discriminatedUnion("kind", [
+    z7.object({ kind: z7.literal("builtin"), origin: z7.string(), identity: Revision, definition: z7.record(z7.string(), z7.unknown()) }),
+    z7.object({
+      kind: z7.literal("skill"),
+      origin: z7.string(),
+      bindingOrigin: z7.string(),
       identity: Revision,
       package: SkillSelectionOutput,
-      companions: z6.array(SkillSelectionOutput).optional(),
-      args: z6.record(z6.string(), z6.unknown())
+      companions: z7.array(SkillSelectionOutput).optional(),
+      args: z7.record(z7.string(), z7.unknown())
     })
   ]).optional(),
   get children() {
-    return z6.array(ResolvedComponentOutput).optional();
+    return z7.array(ResolvedComponentOutput).optional();
   },
-  wiring: z6.object({ inputs: z6.record(z6.string(), z6.string()), output: z6.string() }).optional()
+  wiring: z7.object({ inputs: z7.record(z7.string(), z7.string()), output: z7.string() }).optional()
 });
-var CompositionInspectionOutput = z6.object({
-  schemaVersion: z6.literal(1),
+var CompositionInspectionOutput = z7.object({
+  schemaVersion: z7.literal(1),
   identity: Revision,
-  complete: z6.boolean(),
+  complete: z7.boolean(),
   root: ResolvedComponentOutput,
   effort: ResolvedEffort.shape.expansions,
-  diagnostics: z6.array(z6.object({ code: z6.literal("method_unavailable"), address: z6.string(), message: z6.string() }))
+  diagnostics: z7.array(z7.object({ code: z7.literal("method_unavailable"), address: z7.string(), message: z7.string() }))
 });
-var PortablePackagesOutput = z6.record(z6.string(), z6.array(FileOutput.extend({ encoding: z6.enum(["utf8", "base64"]) })));
-var PortableRecordedOutput = z6.object({
-  id: z6.string(),
-  handoffId: z6.string(),
-  at: z6.string(),
+var PortablePackagesOutput = z7.record(z7.string(), z7.array(FileOutput.extend({ encoding: z7.enum(["utf8", "base64"]) })));
+var PortableRecordedOutput = z7.object({
+  id: z7.string(),
+  handoffId: z7.string(),
+  at: z7.string(),
   actor: BrainstormActor,
-  address: z6.string(),
-  output: z6.string(),
-  validation: z6.literal("contract-accepted-not-independently-verified"),
+  address: z7.string(),
+  output: z7.string(),
+  validation: z7.literal("contract-accepted-not-independently-verified"),
   result: PortableResult
 });
-var PortableHandoffOutput = z6.object({
-  id: z6.string(),
-  at: z6.string(),
+var PortableHandoffOutput = z7.object({
+  id: z7.string(),
+  at: z7.string(),
   actor: BrainstormActor,
   node: ComponentOutput,
-  source: z6.string(),
-  context: z6.string().nullable(),
-  priorInputs: z6.array(PriorInputOutput),
-  priorResults: z6.array(PortableRecordedOutput),
+  source: z7.string(),
+  context: z7.string().nullable(),
+  priorInputs: z7.array(PriorInputOutput),
+  priorResults: z7.array(PortableRecordedOutput),
   packages: PortablePackagesOutput,
-  priorExchanges: z6.array(Exchange).optional(),
-  requestedEffort: z6.unknown(),
-  effectiveEffort: z6.string(),
-  outputLength: z6.string().nullable(),
+  priorExchanges: z7.array(Exchange).optional(),
+  requestedEffort: z7.unknown(),
+  effectiveEffort: z7.string(),
+  outputLength: z7.string().nullable(),
   recipe: ResolvedEffort.optional(),
   effortAuthorization: EffortAuthorizationOutput.optional(),
-  contributionSchema: z6.record(z6.string(), z6.unknown()).nullable(),
-  framing: z6.string()
+  contributionSchema: z7.record(z7.string(), z7.unknown()).nullable(),
+  framing: z7.string(),
+  selectedMaterial: z7.array(SelectedMaterial).optional()
 });
 var SnapshotFields = {
   itemId: ItemId,
   revision: Revision,
-  root: z6.string(),
-  source: z6.string(),
-  title: z6.string(),
-  objective: z6.string(),
-  status: z6.string(),
-  owner: z6.string(),
-  resources: z6.array(ResourceOutput),
-  executionAuthorized: z6.literal(false)
+  root: z7.string(),
+  source: z7.string(),
+  title: z7.string(),
+  objective: z7.string(),
+  status: z7.string(),
+  owner: z7.string(),
+  resources: z7.array(ResourceOutput),
+  executionAuthorized: z7.literal(false)
 };
-var BrainstormSnapshotOutput = z6.object({
+var BrainstormSnapshotOutput = z7.object({
   ...SnapshotFields,
-  promotionAuthorized: z6.literal(false),
-  brainstorm: z6.object({
-    version: z6.literal(1),
-    root: z6.string(),
-    source: z6.string(),
-    title: z6.string(),
-    objective: z6.string(),
+  promotionAuthorized: z7.literal(false),
+  brainstorm: z7.object({
+    version: z7.literal(1),
+    root: z7.string(),
+    source: z7.string(),
+    title: z7.string(),
+    objective: z7.string(),
     capturedBy: BrainstormActor,
-    packages: z6.array(BrainstormPackageOutput),
-    handoffs: z6.array(BrainstormHandoffOutput),
-    results: z6.array(BrainstormRecordedOutput)
+    packages: z7.array(BrainstormPackageOutput),
+    handoffs: z7.array(BrainstormHandoffOutput),
+    results: z7.array(BrainstormRecordedOutput)
   })
 }).passthrough();
-var PortableSnapshotOutput = z6.object({
+var PortableSnapshotOutput = z7.object({
   ...SnapshotFields,
-  independentlyVerified: z6.literal(false),
-  activity: z6.literal("not-running"),
-  nextAction: z6.string(),
-  portable: z6.object({
-    version: z6.literal(1),
-    root: z6.string(),
-    selection: z6.object({
-      schemaVersion: z6.literal(1),
+  independentlyVerified: z7.literal(false),
+  activity: z7.literal("not-running"),
+  nextAction: z7.string(),
+  portable: z7.object({
+    version: z7.literal(1),
+    root: z7.string(),
+    selection: z7.object({
+      schemaVersion: z7.literal(1),
       identity: Revision,
-      complete: z6.boolean(),
+      complete: z7.boolean(),
       root: ComponentOutput,
       effort: ResolvedEffort.shape.expansions,
-      diagnostics: z6.array(z6.object({ code: z6.literal("method_unavailable"), address: z6.string(), message: z6.string() }))
+      diagnostics: z7.array(z7.object({ code: z7.literal("method_unavailable"), address: z7.string(), message: z7.string() }))
     }),
     packages: PortablePackagesOutput,
-    handoffs: z6.array(PortableHandoffOutput),
-    results: z6.array(PortableRecordedOutput),
-    candidates: z6.array(ItemId),
-    exchanges: z6.record(z6.string(), Exchange).optional()
+    handoffs: z7.array(PortableHandoffOutput),
+    results: z7.array(PortableRecordedOutput),
+    candidates: z7.array(ItemId),
+    exchanges: z7.record(z7.string(), Exchange).optional(),
+    checks: z7.array(CartridgeCheck).optional()
   })
 }).passthrough();
-var PromotionOutput = z6.object({ selected: z6.array(z6.object({
+var PromotionOutput = z7.object({ selected: z7.array(z7.object({
   itemId: ItemId,
   revision: Revision,
-  title: z6.string(),
-  prerequisites: z6.array(z6.object({ itemId: ItemId, selected: z6.boolean(), completed: z6.boolean() }))
-})), executionAuthorized: z6.literal(false), implicitPrerequisites: z6.literal(false) });
+  title: z7.string(),
+  prerequisites: z7.array(z7.object({ itemId: ItemId, selected: z7.boolean(), completed: z7.boolean() }))
+})), executionAuthorized: z7.literal(false), implicitPrerequisites: z7.literal(false) });
 var serveMcp = Effect16.fn("mw.serveMcp")(function* (configuration) {
   const config = yield* trySync(() => {
     if (!isAbsolute4(configuration.root) || !isAbsolute4(configuration.store) || configuration.telemetryFile !== void 0 && !isAbsolute4(configuration.telemetryFile)) {
@@ -4757,6 +4900,12 @@ var serveMcp = Effect16.fn("mw.serveMcp")(function* (configuration) {
       outputSchema: PortableSnapshotOutput.extend({ exchange: Exchange }),
       annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false }
     }, (input) => tool(Effect16.flatMap(PortableWork, (service2) => service2.exchange(input)), "write"));
+    server.registerTool("check_work", {
+      description: "Evaluate supplied proposed file content against the pending handoff's optional deterministic cartridge rules and save allow/deny reasons. Reuse requestId and exact body after an uncertain response. Evidence covers supplied bytes only; no write, command, hook installation, interception or independent acceptance occurs. A host adapter must honor denial to block its action.",
+      inputSchema: CheckPortableInput,
+      outputSchema: PortableSnapshotOutput.extend({ check: CartridgeCheck }),
+      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false }
+    }, (input) => tool(Effect16.flatMap(PortableWork, (service2) => service2.check(input)), "write"));
     server.registerTool("record_work", {
       description: "Retain an attributed artifact for the pending handoff. Declared Discovery contracts enforce contribution conservation; confirm creates candidates, never selects or executes them. Contract acceptance is not semantic truth, independent verification or task completion.",
       inputSchema: RecordPortableInput,
@@ -4801,7 +4950,7 @@ var serveMcp = Effect16.fn("mw.serveMcp")(function* (configuration) {
     }, read);
     server.registerResource("work-saved-material", new ResourceTemplate("madewell://work/items/{itemId}/{kind}", { list: void 0 }), {
       mimeType: "application/json",
-      description: "Root-scoped saved source, selection, handoffs, results, packages, exchanges or refusals. Exact retained material only; no live filesystem reads."
+      description: "Root-scoped saved source, selection, handoffs, results, packages, exchanges, checks or refusals. Exact retained material only; no live filesystem reads."
     }, read);
     skills?.attach(server);
     return server;

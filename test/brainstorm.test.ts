@@ -2,7 +2,9 @@ import assert from 'node:assert/strict'
 import { cpSync, existsSync, lstatSync, mkdirSync, readFileSync, readlinkSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { test } from 'node:test'
+import { spawnSync } from 'node:child_process'
 import { Effect } from 'effect'
+import { runTransitionAdapter } from '../src/cartridge-adapters.ts'
 import { ManagedEffortAccess } from '../src/managed-effort.ts'
 import { PortableWork, portableWorkLayer } from '../src/portable-work.ts'
 import { loadSkillPackage, readSkillFile } from '../src/skill-package.ts'
@@ -126,6 +128,114 @@ test('M5: default Delivery ordinary instructions and exact reported result survi
 		retains(successor.priorResults, result, 'next selected canonical consumer receives the actual accepted prefix')
 		f.assertNoExecution()
 	} finally { await f.close() }
+})
+
+test('optional cartridges: selected planning bytes and deterministic denial survive receipt replay, restart and pack removal', async () => {
+	const f = await productFixture({ existingStore: false })
+	const examples = join(f.project, 'examples')
+	cpSync(join(repository, 'examples/cartridges'), join(examples, 'cartridges'), { recursive: true })
+	const work = async (name: string, input: Value) => {
+		const wire = await f.call(name, input)
+		assert.notEqual(object(wire).isError, true, JSON.stringify(wire))
+		const result = decoded(wire)
+		assert.deepEqual(object(wire).structuredContent, result)
+		return result
+	}
+	try {
+		await f.connect({ file: true })
+		let captured = await work('capture_work', { requestId: 'cartridge-capture', actor, source: 'Plan a token-based style change.', component: '/delivery/planning', config: 'examples/cartridges/software.json' })
+		const alternative = object(JSON.parse(readFileSync(join(examples, 'cartridges/software.json'), 'utf8')))
+		delete alternative.constraints
+		object(object(alternative.bindings)['/delivery/planning']).skill = './checking-software'
+		object(object(object(alternative.bindings)['/delivery/planning']).args).cartridge = { version: 1, spans: ['rumen'], materials: [], rules: [{ id: 'line-limit', constraint: 'file-line-limit', kind: 'max-lines' }] }
+		writeFileSync(join(examples, 'cartridges/alternative.json'), JSON.stringify(alternative))
+		captured = await work('replace_work', { requestId: 'cartridge-swap', ...handle(captured), actor, reason: 'Use a compatible future method without weakening constraints.', config: 'examples/cartridges/software.json', override: 'examples/cartridges/alternative.json' })
+		assert.equal(object(object(object(object(captured.portable).selection).root).method).kind, 'skill')
+		assert.equal(object(object(object(object(object(captured.portable).selection).root).method).package).name, 'checking-software')
+		captured = await work('replace_work', { requestId: 'cartridge-restore', ...handle(captured), actor, reason: 'Select the grounded Planning fixture.', config: 'examples/cartridges/software.json' })
+		failure(await f.call('prepare_work', { requestId: 'cartridge-invalid-material', ...handle(captured), actor, materialIds: ['missing'] }), /material|declared/i)
+		const prepared = await work('prepare_work', { requestId: 'cartridge-prepare', ...handle(captured), actor, materialIds: ['design-system'] })
+		const packet = handoff(prepared), selected = array(packet.selectedMaterial).map(object)
+		assert.deepEqual(selected.map(m => m.id), ['design-system'])
+		assert.equal(selected[0]!.content, readFileSync(join(examples, 'cartridges/planning-software/references/design-system.css'), 'utf8'))
+		assert.equal(selected[0]!.sha256, digest(text(selected[0]!.content)))
+		assert.ok(!JSON.stringify(packet.packages).includes('Example copy guidance'), 'unselected file body is not in the handoff package payload')
+		assert.ok(!JSON.stringify(prepared).includes('Example copy guidance'), 'the prepare response does not reintroduce unselected support through the item snapshot')
+		const full = await work('inspect_work', { itemId: captured.itemId })
+		assert.ok(JSON.stringify(object(full.portable).packages).includes('Example copy guidance'), 'explicit inspection retains the full pinned inventory')
+		assert.equal(object(object(object(packet.node).constraints)['forbidden-css']).value, '#ff00ff')
+		const input = { requestId: 'cartridge-deny', ...handle(prepared), actor, handoffId: packet.id,
+			action: { kind: 'write', files: [{ path: 'ui/theme.css', content: '.button { color: #ff00ff; }' }] } }
+		const denied = await work('check_work', input)
+		assert.equal(object(object(denied.check).evaluation).decision, 'deny')
+		assert.equal(denied.executionAuthorized, false)
+		const saved = f.snapshot()
+		assert.deepEqual(await work('check_work', input), denied)
+		assert.deepEqual(f.snapshot(), saved, 'retry adds no check or event')
+		failure(await f.call('check_work', { ...input, action: { kind: 'write', files: [{ path: 'theme.css', content: 'changed intent' }] } }), /request|identity|conflict/i)
+		failure(await f.call('check_work', { ...input, requestId: 'cartridge-stale' }), /revision|stale|changed/i)
+		await f.disconnect(); rmSync(examples, { recursive: true, force: true }); await f.connect({ file: true })
+		assert.deepEqual(await work('check_work', input), denied, 'receipt recovery requires neither original files nor binary')
+		const allowed = await work('check_work', { requestId: 'cartridge-allow', ...handle(denied), actor, handoffId: packet.id,
+			action: { kind: 'write', files: [{ path: 'ui/theme.css', content: '.button { color: var(--color-accent); }' }] } })
+		assert.equal(object(object(allowed.check).evaluation).decision, 'allow')
+		const read = await (await f.connect()).readResource({ uri: `madewell://work/items/${captured.itemId}/checks` })
+		assert.equal(array(object(JSON.parse(text(object(array(object(read).contents)[0]).text))).checks).length, 2)
+		const recorded = await work('record_work', { requestId: 'cartridge-record', ...handle(allowed), actor: reporter, handoffId: packet.id,
+			result: { artifact: 'Plan uses --color-accent; denial and corrected proposal are recorded, not executed.', sources: [text(selected[0]!.sha256)], decisions: [], unknowns: [], performedEffort: 'light' } })
+		assert.equal(recorded.independentlyVerified, false)
+		const bare = await work('capture_work', { requestId: 'cartridge-bare', actor, source: 'Plan a community gathering.', component: '/delivery' })
+		assert.deepEqual(array(object(object(object(bare.portable).selection).root).children).map(n => object(n).id), ['ideation', 'planning', 'implementation', 'verification'])
+		const barePrepared = await work('prepare_work', { requestId: 'cartridge-bare-prepare', ...handle(bare), actor })
+		assert.equal(handoff(barePrepared).selectedMaterial, undefined)
+		assert.deepEqual(object(handoff(barePrepared).node).constraints, {})
+	} finally { rmSync(examples, { recursive: true, force: true }); await f.close() }
+})
+
+test('optional cartridge process gate: 500 lines allow, 501 deny, and explicit host wrapper honors denial', async () => {
+	const f = await productFixture({ existingStore: false }), examples = join(f.project, 'examples')
+	cpSync(join(repository, 'examples/cartridges'), join(examples, 'cartridges'), { recursive: true })
+	try {
+		await f.connect({ file: true })
+		let state = decoded(await f.call('capture_work', { requestId: 'gate-capture', actor, source: 'Verify supplied candidate.', component: '/delivery/verification', config: 'examples/cartridges/software.json' }))
+		state = decoded(await f.call('prepare_work', { requestId: 'gate-prepare', ...handle(state), actor }))
+		const handoffId = handoff(state).id
+		for (const [index, [content, expected, lines]] of [
+			['a\r\n'.repeat(500), 'allow', 500], ['a\n'.repeat(500) + 'b', 'deny', 501], ['', 'allow', 0],
+			['a\r'.repeat(499) + 'last', 'allow', 500],
+		].entries()) {
+			const input = { requestId: `line-${index}`, ...handle(state), actor, handoffId, action: { kind: 'verification', files: [{ path: 'candidate.ts', content }] } }
+			const response = await f.call('check_work', input)
+			assert.notEqual(object(response).isError, true, JSON.stringify(response))
+			state = decoded(response)
+			const evaluation = object(object(state.check).evaluation)
+			assert.equal(evaluation.decision, expected)
+			assert.equal(object(array(evaluation.findings)[0]).lines, lines)
+		}
+		await f.disconnect()
+		const request = join(f.root, 'gate.json')
+		writeFileSync(request, JSON.stringify({ requestId: 'host-deny', ...handle(state), actor, handoffId,
+			action: { kind: 'verification', files: [{ path: 'candidate.ts', content: 'x\n'.repeat(501) }] } }))
+		const sentinel = join(f.root, 'host-action-executed')
+		const gate = spawnSync('sh', ['-c', '"$@" && touch "$SENTINEL"', 'gate', process.execPath, join(repository, 'dist/cartridge-gate.mjs'), '--root', f.project, '--store', f.storePath, '--input', request], { encoding: 'utf8', env: { ...process.env, SENTINEL: sentinel } })
+		assert.equal(gate.status, 1, gate.stdout + gate.stderr)
+		assert.equal(existsSync(sentinel), false, 'an explicitly wrapped host action does not run after denial')
+		const outcome = object(JSON.parse(gate.stdout))
+		assert.equal(object(object(object(outcome.value).check).evaluation).decision, 'deny')
+		writeFileSync(request, JSON.stringify({ requestId: 'host-allow', ...handle(outcome.value), actor, handoffId,
+			action: { kind: 'verification', files: [{ path: 'candidate.ts', content: 'x\n'.repeat(500) }] } }))
+		const allowed = spawnSync('sh', ['-c', '"$@" && touch "$SENTINEL"', 'gate', process.execPath, join(repository, 'dist/cartridge-gate.mjs'), '--root', f.project, '--store', f.storePath, '--input', request], { encoding: 'utf8', env: { ...process.env, SENTINEL: sentinel } })
+		assert.equal(allowed.status, 0, allowed.stdout + allowed.stderr)
+		assert.equal(existsSync(sentinel), true, 'the same wrapped host action runs after an allowed check')
+		await f.connect({ file: true })
+		state = decoded(await f.call('inspect_work', { itemId: state.itemId }))
+		assert.equal(array(object(state.portable).checks).length, 6, 'host adapter uses the same ledger and receipts')
+		const external = await Effect.runPromise(runTransitionAdapter({ command: process.execPath, args: ['-e', 'process.stdout.write("external gate failure"); process.exit(3)'], cwd: f.project, stdin: '', env: { PATH: process.env.PATH }, minutes: 1 }))
+		assert.equal(external.status, 'failed'); assert.equal(external.exitCode, 3)
+		const recorded = decoded(await f.call('record_work', { requestId: 'gate-record', ...handle(state), actor: reporter, handoffId,
+			result: { artifact: JSON.stringify(external), sources: [], decisions: [], unknowns: ['This is a subprocess fixture, not upstream compatibility.'], performedEffort: 'light' } }))
+		assert.equal(object(recorded.recorded).validation, 'contract-accepted-not-independently-verified')
+	} finally { rmSync(examples, { recursive: true, force: true }); await f.close() }
 })
 
 test('canonical effort adapter: trusted Focused planner and cumulative Deep pin source, declaration and receipts without new authority', async () => {
@@ -1185,7 +1295,7 @@ test('RC04: portable refusal discovery returns only exact owning-item events and
 		const accepted = await work('inspect_work', { itemId: handle(captured).itemId })
 		const oldDescriptors = array(accepted.resources).map(object)
 		assert.deepEqual(oldDescriptors.at(-1), { uri: uri(captured), mimeType: 'application/json' })
-		assert.ok(text(oldDescriptors.at(-2)!.uri).endsWith('/exchanges'))
+		assert.ok(oldDescriptors.some(descriptor => text(descriptor.uri).endsWith('/exchanges')))
 		const errors: Value[] = []
 		for (const [i, context] of ['FIRST REFUSED — 雪 / e\u0301\r\n  Preserve spaces.  \r\n', 'SECOND REFUSED — jade compass 309\r\n'].entries()) {
 			const input = { requestId: `refusals-stale-${i}`, ...handle(captured), actor, context }

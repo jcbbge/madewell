@@ -11,6 +11,7 @@
   "files": [
     "dist/mw.mjs",
     "dist/mcp.mjs",
+    "dist/cartridge-gate.mjs",
     "dist/gazette.html",
     "ui/fonts",
     "prescriptions.json",
@@ -33,6 +34,10 @@
     "examples/method-library/README.md",
     "examples/method-library/discovery.json",
     "examples/method-library/delivery.json",
+    "examples/cartridges/*.json",
+    "examples/cartridges/README.md",
+    "examples/cartridges/*/SKILL.md",
+    "examples/cartridges/*/references/**",
     "dossiers"
   ],
   "engines": {
@@ -40,7 +45,7 @@
   },
   "scripts": {
     "demo": "node examples/switch-demo/run.ts",
-    "bundle": "node ui/gazette/build.mjs && esbuild src/cli.ts --bundle --platform=node --format=esm --target=node24.15 --banner:js=\"import { createRequire } from 'node:module'; const require = createRequire(import.meta.url);\" --outfile=dist/mw.mjs --log-level=warning && esbuild src/mcp.ts --bundle --packages=external --platform=node --format=esm --target=node24.15 --outfile=dist/mcp.mjs --log-level=warning",
+    "bundle": "node ui/gazette/build.mjs && esbuild src/cli.ts --bundle --platform=node --format=esm --target=node24.15 --banner:js=\"import { createRequire } from 'node:module'; const require = createRequire(import.meta.url);\" --outfile=dist/mw.mjs --log-level=warning && esbuild src/mcp.ts --bundle --packages=external --platform=node --format=esm --target=node24.15 --outfile=dist/mcp.mjs --log-level=warning && esbuild examples/cartridges/host-gate.ts --bundle --packages=external --platform=node --format=esm --target=node24.15 --outfile=dist/cartridge-gate.mjs --log-level=warning",
     "pretest": "npm run bundle",
     "test": "env $(env | grep -o '^MW_[A-Z_]*' | sed 's/^/-u /') node --test test/*.test.ts",
     "typecheck": "tsc",

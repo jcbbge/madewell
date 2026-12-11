@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "packs": [
+    {
+      "id": "software-example",
+      "version": "1",
+      "domain": "software",
+      "description": "Optional design material and deterministic candidate gates.",
+      "config": "examples/cartridges/software.json",
+      "contracts": [
+        { "component": "/delivery/planning", "input": "madewell.delivery.ideation.output.v1", "output": "madewell.delivery.planning.output.v1" },
+        { "component": "/delivery/verification", "input": "madewell.delivery.implementation.output.v1", "output": "madewell.result.v1" }
+      ],
+      "capabilities": ["context", "deterministic-check", "process-gate"],
+      "provenance": { "status": "local-authored", "source": "examples/cartridges" }
+    },
+    {
+      "id": "bare-bones",
+      "version": "1",
+      "domain": "none",
+      "description": "Established default grammar with no domain capability cartridges.",
+      "config": "examples/cartridges/bare.json",
+      "contracts": [{ "component": "/delivery", "input": "madewell.candidates.v1", "output": "madewell.result.v1" }],
+      "capabilities": [],
+      "provenance": { "status": "local-authored", "source": "builtin:grammar" }
+    }
+  ]
+}

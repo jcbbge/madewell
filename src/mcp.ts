@@ -16,9 +16,10 @@ import {
 import {
 	PortableWork, portableWorkLayer, CapturePortableInput, InspectPortableInput, PreparePortableInput,
 	RecordPortableInput, ExchangePortableInput, PreviewPortableInput, PromotePortableInput, ReplacePortableInput,
-	PortableResult,
+	PortableResult, CheckPortableInput,
 } from './portable-work.ts'
 import { Exchange } from './portable-exchange.ts'
+import { CartridgeCheck, SelectedMaterial } from './cartridge-capabilities.ts'
 import { MadeWellError, errorJson } from './errors.ts'
 import { inspectComposition } from './composition.ts'
 import { assertTelemetryStoreSeparation, localMcpTelemetry } from './mcp-telemetry.ts'
@@ -114,6 +115,7 @@ const PortableHandoffOutput = z.object({ id: z.string(), at: z.string(), actor: 
 	requestedEffort: z.unknown(), effectiveEffort: z.string(), outputLength: z.string().nullable(),
 	recipe: ResolvedEffort.optional(), effortAuthorization: EffortAuthorizationOutput.optional(),
 	contributionSchema: z.record(z.string(), z.unknown()).nullable(), framing: z.string(),
+	selectedMaterial: z.array(SelectedMaterial).optional(),
 })
 const SnapshotFields = { itemId: ItemId, revision: Revision, root: z.string(), source: z.string(), title: z.string(), objective: z.string(), status: z.string(),
 	owner: z.string(), resources: z.array(ResourceOutput), executionAuthorized: z.literal(false) }
@@ -131,6 +133,7 @@ export const PortableSnapshotOutput = z.object({
 			diagnostics: z.array(z.object({ code: z.literal('method_unavailable'), address: z.string(), message: z.string() })),
 		}), packages: PortablePackagesOutput, handoffs: z.array(PortableHandoffOutput), results: z.array(PortableRecordedOutput), candidates: z.array(ItemId),
 		exchanges: z.record(z.string(), Exchange).optional(),
+		checks: z.array(CartridgeCheck).optional(),
 	}),
 }).passthrough()
 const PromotionOutput = z.object({ selected: z.array(z.object({ itemId: ItemId, revision: Revision, title: z.string(),
@@ -223,6 +226,11 @@ export const serveMcp = Effect.fn('mw.serveMcp')(function*(configuration: McpCon
 			inputSchema: ExchangePortableInput, outputSchema: PortableSnapshotOutput.extend({ exchange: Exchange }),
 			annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
 		}, input => tool(Effect.flatMap(PortableWork, service => service.exchange(input)), 'write'))
+		server.registerTool('check_work', {
+			description: 'Evaluate supplied proposed file content against the pending handoff\'s optional deterministic cartridge rules and save allow/deny reasons. Reuse requestId and exact body after an uncertain response. Evidence covers supplied bytes only; no write, command, hook installation, interception or independent acceptance occurs. A host adapter must honor denial to block its action.',
+			inputSchema: CheckPortableInput, outputSchema: PortableSnapshotOutput.extend({ check: CartridgeCheck }),
+			annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+		}, input => tool(Effect.flatMap(PortableWork, service => service.check(input)), 'write'))
 		server.registerTool('record_work', {
 			description: 'Retain an attributed artifact for the pending handoff. Declared Discovery contracts enforce contribution conservation; confirm creates candidates, never selects or executes them. Contract acceptance is not semantic truth, independent verification or task completion.',
 			inputSchema: RecordPortableInput, outputSchema: PortableSnapshotOutput.extend({ recorded: PortableRecordedOutput }),
@@ -263,7 +271,7 @@ export const serveMcp = Effect.fn('mw.serveMcp')(function*(configuration: McpCon
 			mimeType: 'application/json', description: 'Root-scoped handoffs/{handoffId} or packages/{packageIdentity}, including saved supporting files. No filesystem path reads.',
 		}, read)
 		server.registerResource('work-saved-material', new ResourceTemplate('madewell://work/items/{itemId}/{kind}', { list: undefined }), {
-			mimeType: 'application/json', description: 'Root-scoped saved source, selection, handoffs, results, packages, exchanges or refusals. Exact retained material only; no live filesystem reads.',
+			mimeType: 'application/json', description: 'Root-scoped saved source, selection, handoffs, results, packages, exchanges, checks or refusals. Exact retained material only; no live filesystem reads.',
 		}, read)
 		skills?.attach(server)
 		return server

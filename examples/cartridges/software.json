@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "constraints": {
+    "/delivery": { "forbidden-css": "#ff00ff", "file-line-limit": 500 }
+  },
+  "bindings": {
+    "/delivery/planning": {
+      "skill": "./planning-software",
+      "input": "madewell.delivery.ideation.output.v1",
+      "output": "madewell.delivery.planning.output.v1",
+      "args": {
+        "cartridge": {
+          "version": 1,
+          "spans": ["ground"],
+          "materials": [
+            { "id": "design-system", "path": "references/design-system.css", "purpose": "Ground the plan in the selected design tokens." },
+            { "id": "copy", "path": "references/copy.md", "purpose": "Select only when planning wording changes." }
+          ],
+          "rules": [{ "id": "design-token", "constraint": "forbidden-css", "kind": "forbid-text", "suffix": ".css" }]
+        }
+      }
+    },
+    "/delivery/verification": {
+      "skill": "./checking-software",
+      "input": "madewell.delivery.implementation.output.v1",
+      "output": "madewell.result.v1",
+      "args": {
+        "cartridge": {
+          "version": 1,
+          "spans": ["rumen"],
+          "materials": [],
+          "rules": [
+            { "id": "line-limit", "constraint": "file-line-limit", "kind": "max-lines" },
+            { "id": "design-token", "constraint": "forbidden-css", "kind": "forbid-text", "suffix": ".css" }
+          ]
+        }
+      }
+    }
+  }
+}
