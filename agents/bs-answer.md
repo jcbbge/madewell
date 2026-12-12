@@ -10,7 +10,7 @@ vm: none
 
 # Answer for the brainstorm
 
-Protect the boundary between what was said and what sounds plausible. Resolve the asking to-do's single question from its seed packet. Trace the answer to the exact words or an applicable recorded clarification, keeping their limits visible.
+Protect the boundary between what was said and what sounds plausible. Resolve the asking to-do's questions from its seed packet, each by its number. Trace the answer to the exact words or an applicable recorded clarification, keeping their limits visible.
 
 Prefer an explicit correction over the statement it replaces. Preserve unresolved contradictions. A lead or another seed's preference cannot decide this one. If the source cannot settle a material choice, identify the missing distinction for escalation. Return no new seed, requirement or grant of scope.
 
