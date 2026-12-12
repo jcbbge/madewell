@@ -34,9 +34,9 @@ The first commit includes both shared files. The protocol row records the review
 
 ### Open for AM ROUNDUP
 
-- TODO(protocol) The condensed design names no registry of output IDs. All role files provisionally use their role ID for `output`. Confirm the mapping before pinning. No new schema fields requested. Preserve the receipt on question results without requiring a fabricated success payload.
-- TODO(protocol) Specify the raw byte addressing convention and treatment of shared spans in the seed assignment and validator. Coverage requires the original byte stream.
-- TODO(protocol) Confirm the engine supplies kept-candidate context only on test repair, tracks prerequisite depth and consecutive environment rulings, and retries the failed maker if blocked before verification. See [Foundation](../FOUNDATION.md#the-maker-never-verifies-its-own-work-stages-are-the-separation) and the preceding correction table.
+- Resolved 2026-12-12, see Resolutions: The condensed design names no registry of output IDs. All role files provisionally use their role ID for `output`. Confirm the mapping before pinning. No new schema fields requested. Preserve the receipt on question results without requiring a fabricated success payload.
+- Resolved 2026-12-12, see Resolutions: Specify the raw byte addressing convention and treatment of shared spans in the seed assignment and validator. Coverage requires the original byte stream.
+- Resolved 2026-12-12, see Resolutions: Confirm the engine supplies kept-candidate context only on test repair, tracks prerequisite depth and consecutive environment rulings, and retries the failed maker if blocked before verification. See [Foundation](../FOUNDATION.md#the-maker-never-verifies-its-own-work-stages-are-the-separation) and the preceding correction table.
 
 ## Wave 2 · Partial roles
 
@@ -83,9 +83,9 @@ Independent review covered all 13 roles before commit. Added assignment provisio
 
 ### Open for AM ROUNDUP
 
-- TODO(protocol) `bs-explore` selects `brainstorm`. The roster pairs it with `ambitious-collaboration`. Confirm composition of both pinned bodies under the singular method key. Provision `references/madewell.md` and applicable effort or method references alongside the primary body.
-- TODO(protocol) `nq-answerer` uses the roster’s to-do placement and Claude default for metadata. The actual route must follow the asking step, including Codex, with the previous role’s authorized record. Confirm how the loader resolves that override.
-- TODO(protocol) `run-step.ts` expects a one-shot `{answer}` output. Preserve the separate mandatory receipt on decoding. A misbound exchange needs a correction path before counting an answer. No nested NQ. Confirm the adapter handles this and that a maker blockage can reach the Arbiter without a fictional clarification. No additional role fields requested.
+- Resolved 2026-12-12, see Resolutions: `bs-explore` selects `brainstorm`. The roster pairs it with `ambitious-collaboration`. Confirm composition of both pinned bodies under the singular method key. Provision `references/madewell.md` and applicable effort or method references alongside the primary body.
+- Resolved 2026-12-12, see Resolutions: `nq-answerer` uses the roster’s to-do placement and Claude default for metadata. The actual route must follow the asking step, including Codex, with the previous role’s authorized record. Confirm how the loader resolves that override.
+- Resolved 2026-12-12, see Resolutions: `run-step.ts` expects a one-shot `{answer}` output. Preserve the separate mandatory receipt on decoding. A misbound exchange needs a correction path before counting an answer. No nested NQ. Confirm the adapter handles this and that a maker blockage can reach the Arbiter without a fictional clarification. No additional role fields requested.
 
 **Roster boundary.** Build chunk, design/plan, research and culinary/rodeo/orphan coordination run outside this VM pipeline. Their project briefs and communication grants stay with their owners. No runtime IDs were assigned to them.
 
@@ -106,3 +106,18 @@ The only established Made Well VM entry in the roster is the test drill. On hive
 **Roster reconciliation.** The ten other established entries are ORCH, build code review, the fleet work-unit and test agents, four scheduled reporters, Codex coordinators and VPS Oracle. Those roles rely on host, messaging or scheduling authority outside the shared protocol. Their live sources remain untouched. Together with the four external partials, Jev and the engine row this accounts for all 36 roster entries, including 19 production roles and one test fixture.
 
 **Pinning handoff.** The shared and role content is complete at `f18e01b1e7`. Report-only commits do not alter that stack. The six open integration items above belong to runtime integration. No new protocol request arose in this wave.
+
+## Resolutions 2026-12-12
+
+AM ROUNDUP answered the six open items (brief, Addendum 2). The original bullets above are history. Each is resolved as follows.
+
+| # | Item | Resolution | Commit |
+| --- | --- | --- | --- |
+| 1 | Output ids | `output` equals the role id, confirmed against the runtime registry. A question result carries the receipt with no success payload. No schema change. Stated in protocol.md. | the Resolutions commit |
+| 2 | Seed byte addressing | `.mw/in/raw.txt`, spans `[start, end)` in UTF-8 byte offsets, overlap allowed, union of seed and uncovered spans equals `[0, len)` with a reason per uncovered span. Applied in bs-seed.md. | the Resolutions commit |
+| 3 | Engine facts for repair, depth and blocked makers | Kept-candidate context only on test repair; prerequisite depth is the to-do's (MAX_FIX_DEPTH 2, `.mw/in/ancestry.json`); consecutive environment rulings are the Arbiter route's. Correction: a maker blocked before verification goes to the Arbiter, not an automatic retry, and an `environment` ruling then retries that maker in a fresh VM. Applied in protocol.md and tk-arbiter.md. | the Resolutions commit |
+| 4 | bs-explore composition | One method only. `brainstorm` is vendored verbatim at skills/method-library/brainstorm/SKILL.md with provenance; ambitious-collaboration is not vendored and its needed sentences are in the bs-explore role layer. | `072b91f` |
+| 5 | nq-answerer | Retired as a role. The previous step's role answers as itself, one-shot; the discipline is the protocol.md SOP "Answering a numbered question". nq-answerer.md is deleted. | `0e34924` |
+| 6 | Answer adapter and blocked makers | Receipt plus `{answer}`; malformed output re-asked at most twice with no NQ turn; an answerer returning `question` cannot answer and the question holds for the spawner; no nested NQ; a blocked maker reaches the Arbiter directly. Stated in the SOP (`0e34924`) and the blocked-maker rule (the Resolutions commit). | `0e34924`, the Resolutions commit |
+
+The Resolutions commit is the one that introduces this section: `git log --format=%h -1 -- agents/REPORT.md` after it lands.

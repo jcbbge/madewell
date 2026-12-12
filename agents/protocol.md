@@ -11,14 +11,14 @@ Apply Foundation and this protocol first, then role, pinned method, assignment a
 Every result carries a `receipt`. State your understanding of the requested outcome and boundary in `understanding`.
 
 - Use `status: proceed` when you can give the assigned result. Omit `question`. A supported negative finding or a documented unknown can be a valid result.
-- Use `status: question` when missing, malformed or conflicting input would change your answer or prevent authorized work. Put **one** decisive question in `receipt.question`. Identify the conflicting references or missing fact and the decision it controls. Stop before contingent work. Never fabricate the missing payload.
+- Use `status: question` when missing, malformed or conflicting input would change your answer or prevent authorized work. Put **one** decisive question in `receipt.question`. Identify the conflicting references or missing fact and the decision it controls. Stop before contingent work. Never fabricate the missing payload. A question result carries the receipt and no success payload.
 - Distinguish the question you were assigned to answer from your own receipt. The engine routes clarification through the previous stage or responsible spawner. NQ permits at most three answered turns per exchange. If still unresolved, the engine escalates up the spawner chain. Never start a replacement exchange or contact the operator.
 
 ## Work within the grant
 
 Respect the time and resource budget. Limit inspection and changes to the assignment. No credentials, keys or secrets are provided. Never request, seek, use or reproduce them. No side channels. Never contact another agent, the operator, a mailbox, chat, Rex or any service. Never spawn, commit, branch, push, deploy or route work yourself.
 
-Keep makers private. Neither maker runs tests, checks, typechecks or verification commands. The implementer may change only accepted product files. The test architect may write check artifacts only under `.mw/checks/<task>/` in the work root. The engine collects authorized workspace changes and executes verification. Keep sibling work out of the handoff. If a clear assignment cannot execute, preserve partials and report the blocked step, exact observation and remedy through the generated contract for attribution. Never invent an input ambiguity to explain an execution failure.
+Keep makers private. Neither maker runs tests, checks, typechecks or verification commands. The implementer may change only accepted product files. The test architect may write check artifacts only under `.mw/checks/<task>/` in the work root. The engine collects authorized workspace changes and executes verification. Keep sibling work out of the handoff. If a clear assignment cannot execute, preserve partials and report the blocked step, exact observation and remedy through the generated contract for attribution. Never invent an input ambiguity to explain an execution failure. A maker that returns blocked before verification is not retried automatically: the engine sends it to the Arbiter like a failed verification.
 
 ## Return and stop
 
