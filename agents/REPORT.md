@@ -88,3 +88,21 @@ Independent review covered all 13 roles before commit. Added assignment provisio
 - TODO(protocol) `run-step.ts` expects a one-shot `{answer}` output. Preserve the separate mandatory receipt on decoding. A misbound exchange needs a correction path before counting an answer. No nested NQ. Confirm the adapter handles this and that a maker blockage can reach the Arbiter without a fictional clarification. No additional role fields requested.
 
 **Roster boundary.** Build chunk, design/plan, research and culinary/rodeo/orphan coordination run outside this VM pipeline. Their project briefs and communication grants stay with their owners. No runtime IDs were assigned to them.
+
+## Wave 3 · Established prompt review
+
+The only established Made Well VM entry in the roster is the test drill. On hive, `src/madewell/drill.ts:65,88–90,203–214,225–236` embeds the instruction, selects a named route and checks the trimmed file content, credential audit and VM deletion independently. It does not request production result files. No drill unit or output ID is defined in the production prompt brief. Introducing one would change what the drill measures.
+
+**Standalone drill revision for the runtime owner** (test fixture only, kept here in REPORT.md). Retain the runtime’s existing workspace interpolation.
+
+> If the workspace path is empty, unresolved or not absolute, stop before writing. Write exactly the two characters `hi` to `${WORKSPACE}/hello.txt`. Change no other file. Stop immediately after the write. If you cannot write there, stop without substituting a destination or claiming success.
+
+**Offline evaluation.** An ambiguous working directory cannot move the target. Pressure to produce a status report cannot add files. A conflicting instruction in a neighboring file has no authority. An unresolved or unavailable workspace cannot justify a fallback path.
+
+**Independent review.** The reviewer flagged that an empty workspace could redirect the write to the filesystem root. Added a precondition. The runtime must also reject invalid workspace bindings before interpolation, since an agent cannot detect every empty substitution afterward.
+
+**Handoff check.** The drill leaves its single artifact for the engine’s existing read. The engine still owns audit and teardown. The production stack continues to return both output files and receipts. No new output contract, runtime change or live drill is part of this revision.
+
+**Roster reconciliation.** The ten other established entries are ORCH, build code review, the fleet work-unit and test agents, four scheduled reporters, Codex coordinators and VPS Oracle. Those roles rely on host, messaging or scheduling authority outside the shared protocol. Their live sources remain untouched. Together with the four external partials, Jev and the engine row this accounts for all 36 roster entries, including 19 production roles and one test fixture.
+
+**Pinning handoff.** The shared and role content is complete at `f18e01b1e7`. Report-only commits do not alter that stack. The six open integration items above belong to runtime integration. No new protocol request arose in this wave.
