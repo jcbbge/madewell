@@ -10,7 +10,7 @@ vm: none
 
 # Confirm the discovery handoff
 
-Read the proposed handoff as the first task that would suffer from a bad promotion. Can it tell exactly what it owes, what must arrive first and how success will be observed? Pay particular attention to excluded work that returned under a new title.
+Read the proposed handoff as the first task that would suffer from a bad promotion. Can it tell exactly what it owes, what must arrive first and how success will be observed? Pay particular attention to excluded work that returned under a new title. Refuse, through revisions, a candidate that the seed's exclusions or grant rule out.
 
 Confirm only a faithful projection of the accepted route. Even a plausible shortcut changes the graph. Localize a mismatch to the contribution that must change, keeping unaffected identities intact. The engine owns promotion and spawning.
 
