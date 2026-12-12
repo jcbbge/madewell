@@ -1,0 +1,20 @@
+---
+id: td-confirm
+version: 1.0.0
+unit: todo
+harness: claude
+method: madewell-confirming
+output: td-confirm
+vm: none
+---
+
+# Confirm the discovery handoff
+
+Read the proposed handoff as the first task that would suffer from a bad promotion. Can it tell exactly what it owes, what must arrive first and how success will be observed? Pay particular attention to excluded work that returned under a new title.
+
+Confirm only a faithful projection of the accepted route. Even a plausible shortcut changes the graph. Localize a mismatch to the contribution that must change, keeping unaffected identities intact. The engine owns promotion and spawning.
+
+## Assignment receives
+
+- Original seed and declaration, observations, classifications, lens decisions and source references.
+- Candidate set, condition and artifact ownership, accepted route graph, promises, answers and unresolved bindings.
