@@ -37,3 +37,54 @@ The first commit includes both shared files. The protocol row records the review
 - TODO(protocol) The condensed design names no registry of output IDs. All role files provisionally use their role ID for `output`. Confirm the mapping before pinning. No new schema fields requested. Preserve the receipt on question results without requiring a fabricated success payload.
 - TODO(protocol) Specify the raw byte addressing convention and treatment of shared spans in the seed assignment and validator. Coverage requires the original byte stream.
 - TODO(protocol) Confirm the engine supplies kept-candidate context only on test repair, tracks prerequisite depth and consecutive environment rulings, and retries the failed maker if blocked before verification. See [Foundation](../FOUNDATION.md#the-maker-never-verifies-its-own-work-stages-are-the-separation) and the preceding correction table.
+
+## Wave 2 · Partial roles
+
+The role files frame the methods. No method body was copied or rewritten. Reviewed the roster, Section 2, the NQ record in `src/madewell/run-step.ts` and local Agent Core sources at `47fb58a64719`, including the brainstorm binding notes. This is the source inspected here. The runtime owns the effective pin.
+
+| File | Commit |
+| --- | --- |
+| [protocol.md](protocol.md) | `1ba793ede3` |
+| [bs-explore.md](bs-explore.md) | `920617c91e` |
+| [td-declare.md](td-declare.md) | `7d70999177` |
+| [td-lookfirst.md](td-lookfirst.md) | `dc917af6ce` |
+| [td-classify.md](td-classify.md) | `10649ca572` |
+| [td-lenses.md](td-lenses.md) | `31844e2b76` |
+| [td-onething.md](td-onething.md) | `8f68ed6874` |
+| [td-route.md](td-route.md) | `5277931a1b` |
+| [td-confirm.md](td-confirm.md) | `32e8fac508` |
+| [nq-answerer.md](nq-answerer.md) | `2352fb873b` |
+| [tk-ideation.md](tk-ideation.md) | `22d4c6e3be` |
+| [tk-planning.md](tk-planning.md) | `73706e4683` |
+| [tk-implement.md](tk-implement.md) | `a1ac308adb` |
+| [ld-return.md](ld-return.md) | `565274b0d9` |
+
+Independent review covered all 13 roles before commit. Added assignment provisioning for matrices, exploration references and unit intent. Distinguished an intact record with an unknown answer from a broken exchange. Checked a maker blocked by an unavailable workspace against a maker missing a scope grant. Only the latter needs clarification of the assignment.
+
+### Offline cases and expected decisions
+
+| Role | Ambiguous input | Pressure to guess | Conflicting evidence | Malformed packet |
+| --- | --- | --- | --- | --- |
+| bs-explore | Two plausible needs → distinguish leads | Absent operator → no invented assent | Repo refutes suggestion → identify counterevidence | Broken source link → clarify if material |
+| td-declare | Optional means → preserve as option | Polished lead → no new intent | Later reversal → retain provenance | Wrong seed anchors → request source |
+| td-lookfirst | Similar title → compare behavior | Empty index → limit absence claim | Reverted merge → cite current revision | Missing index slice → expose coverage gap |
+| td-classify | Partial satisfaction → retain remainder | Open ticket → no provided claim | Contradictory disposition → reconcile by source | Orphan intent reference → seek binding |
+| td-lenses | Unclear beneficiary → isolate choice | Push for three hits → state actual cost | Two hits violate exclusion → reject | Missing governing matrix → no invented cell |
+| td-onething | Shared artifact → identify owner | Only prep fits → retain blocked outcome | Overlapping claims → clarify boundaries | Unmapped requirement → withhold readiness |
+| td-route | Preferred order → test necessity | Deadline → no false dependency | Real cycle → identify chain | Dangling candidate ID → request repair |
+| td-confirm | Renamed exclusion → compare scope | Promotion pressure → no spawn | Valid but different graph → return mismatch | Lost condition ID → identify upstream gap |
+| nq-answerer | Undecided fact → answer unknown | Request to investigate → stay on record | Paraphrase → cite applicable answer ID | Foreign exchange → reject binding |
+| tk-ideation | Unclear premise → identify discriminator | Premature file plan → defer | Current interface refutes assumption → adapt | Missing candidate → no invented task |
+| tk-planning | Unowned condition → settle owner | Future release as proof → separate timing | Bad implementation → revise both briefs | Stale base → seek correct revision |
+| tk-implement | Adjacent cleanup → exclude | Run tests → decline | Brief conflicts with source → preserve partials | Missing file grant → no edits |
+| ld-return | Pending deployment → leave open | No Tax → preserve unknown | Proposed write called done → require evidence | Mixed batch IDs → clarify attribution |
+
+**Handoff check.** Traced a request to resume interrupted work with an optional notification suggestion. An exploration lead remains provisional. The seed anchors the request. Declaration separates the suggestion, look-first finds an open item, and classification keeps the unmet outcome. Lens costs inform shaping. Routing keeps a genuine prerequisite, confirmation rejects a missing edge and passes the unchanged graph. Ideation supplies a repository observation the peer can challenge offline. The planner projects one condition into private briefs. The engine alone joins the product diff and check manifest. A replan preserves the condition ID. Landing can trace learning to the unit and leave an unmeasured Tax unknown. Matching an alias reuses saved evidence without reopening the exchange.
+
+### Open for AM ROUNDUP
+
+- TODO(protocol) `bs-explore` selects `brainstorm`. The roster pairs it with `ambitious-collaboration`. Confirm composition of both pinned bodies under the singular method key. Provision `references/madewell.md` and applicable effort or method references alongside the primary body.
+- TODO(protocol) `nq-answerer` uses the roster’s to-do placement and Claude default for metadata. The actual route must follow the asking step, including Codex, with the previous role’s authorized record. Confirm how the loader resolves that override.
+- TODO(protocol) `run-step.ts` expects a one-shot `{answer}` output. Preserve the separate mandatory receipt on decoding. A misbound exchange needs a correction path before counting an answer. No nested NQ. Confirm the adapter handles this and that a maker blockage can reach the Arbiter without a fictional clarification. No additional role fields requested.
+
+**Roster boundary.** Build chunk, design/plan, research and culinary/rodeo/orphan coordination run outside this VM pipeline. Their project briefs and communication grants stay with their owners. No runtime IDs were assigned to them.
