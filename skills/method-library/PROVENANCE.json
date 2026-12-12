@@ -19,7 +19,8 @@
     "madewell-planning",
     "madewell-implementing",
     "madewell-verifying",
-    "madewell-landing"
+    "madewell-landing",
+    "brainstorm"
   ],
   "license": {
     "path": "LICENSE.agent-core",
@@ -37,6 +38,14 @@
       "mode": "100644",
       "bytes": 1067,
       "sha256": "1f56f5190c80cda501ef199f1fd4f127cad58991d23a895f9c6911c3ea4865bd"
+    },
+    {
+      "path": "brainstorm/SKILL.md",
+      "sourcePath": "primitives/skills/brainstorm/SKILL.md",
+      "gitBlob": "285c483923203834809909a04fc74cb8b89ef84a",
+      "mode": "100644",
+      "bytes": 5421,
+      "sha256": "a97b15eb85a7ae9bcf6499567077cd002ddd14f28f61b08eb97345342bf051b6"
     },
     {
       "path": "madewell-applying-lenses/SKILL.md",
