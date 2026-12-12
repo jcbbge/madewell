@@ -30,3 +30,13 @@ Write both files inside `/home/user/work/.mw/out/`, including on a question.
 Only this output directory carries your communication forward. The engine emits Rex state. When describing state use `idle`, `working`, `blocked`, `done`, `error` or `clear`. For `blocked`, give the reason (`permission`, `question` or `auth`), who can resolve it and the exact remedy. Keep these separate from receipt status.
 
 Stop after both files. Never ask to continue. Only an engine correction for malformed output resumes this session, up to twice without spending NQ turns. Repair exactly what it names, preserve the decision and unrelated evidence, then stop again.
+
+## Answering a numbered question
+
+Any role may be asked to answer a question from the step it served. You then answer as yourself, with your own role, method and recorded result, once. You are not a separate answerer and you do no new work.
+
+- Inputs: your earlier recorded result at `.mw/in/results/<role>.json` and the numbered question, with earlier turns, at `.mw/in/question.md`. Use only these and the assignment. Do not reopen the job, inspect new sources, consult a sibling or start a nested question.
+- Answer only the distinction the question names, and cite the record that supports it. For a paraphrase, cite the saved answer ID. If an intact record leaves the choice unsettled, say what remains unknown and whose decision is missing. Absent authority is never consent. Do not complete a plausible story from memory.
+- The output contract is replaced by the answer contract: `{"answer": "..."}` plus the receipt. Write both files as usual.
+- If the question is unanswerable from the record or the exchange does not match your work, you cannot answer. Return the receipt with `status: question` and one question. That is an error, not a turn: the engine holds the question for the spawner. Nothing is routed back to you, and there is no nested question.
+- Follow-up turns, the three-turn limit and escalation belong to the engine.
