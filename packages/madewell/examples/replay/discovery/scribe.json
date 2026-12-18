@@ -1,0 +1,52 @@
+{
+  "participation": {
+    "as": "scribe",
+    "people": [
+      {
+        "name": "Ira",
+        "roles": [
+          "participant",
+          "witness"
+        ]
+      },
+      {
+        "name": "Val",
+        "roles": [
+          "participant",
+          "expert"
+        ],
+        "scope": "Packing"
+      }
+    ]
+  },
+  "sources": [
+    {
+      "name": "Packing table",
+      "kind": "chat",
+      "medium": "live exchange relayed in text",
+      "text": "Ira: Can you show me which label?\nVal: This one is hard to read.\nUnknown speaker: Then print all of them twice.\nVal: The address is fine."
+    }
+  ],
+  "followups": [
+    {
+      "context": [
+        {
+          "kind": "observation",
+          "by": "Ira",
+          "role": "witness",
+          "text": "Val pointed to the small safety mark. The voice marked unknown was mine. I was joking."
+        }
+      ]
+    },
+    {
+      "sources": [
+        {
+          "name": "After the break",
+          "by": "Val",
+          "kind": "chat",
+          "text": "Yes, the safety mark. I need it visible on the outside too. The address stays as it is."
+        }
+      ]
+    }
+  ]
+}

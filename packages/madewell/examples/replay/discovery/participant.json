@@ -1,0 +1,46 @@
+{
+  "participation": {
+    "as": "participant",
+    "people": [
+      {
+        "name": "Ren",
+        "roles": [
+          "author",
+          "participant"
+        ]
+      }
+    ]
+  },
+  "sources": [
+    {
+      "name": "First turn",
+      "kind": "chat",
+      "by": "Ren",
+      "text": "I lose my place when the page changes."
+    },
+    {
+      "name": "Guide",
+      "kind": "chat",
+      "by": "Guide",
+      "text": "We could email a daily reminder."
+    },
+    {
+      "name": "Reply",
+      "kind": "chat",
+      "by": "Ren",
+      "text": "Maybe. Can we go back to the page?"
+    }
+  ],
+  "followups": [
+    {
+      "context": [
+        {
+          "kind": "note",
+          "role": "author",
+          "by": "Ren",
+          "text": "Page means the sheet of music. It moves while both my hands are busy. Drop the email idea."
+        }
+      ]
+    }
+  ]
+}

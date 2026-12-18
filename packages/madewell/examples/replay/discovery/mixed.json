@@ -1,0 +1,46 @@
+{
+  "participation": {
+    "as": "analyst",
+    "people": [
+      {
+        "name": "Dee",
+        "roles": [
+          "author",
+          "interpreter"
+        ],
+        "scope": "Sketch"
+      }
+    ]
+  },
+  "sources": [
+    {
+      "name": "An Explore find",
+      "kind": "idea",
+      "text": "Could these meet in the middle?",
+      "exploration": {
+        "by": "Dee",
+        "observation": "Possibly a request to merge the paths.",
+        "progress": "Still considering two routes."
+      }
+    },
+    {
+      "name": "A sketch",
+      "kind": "field",
+      "medium": "spoken description of a drawing",
+      "by": "Max",
+      "text": "Two lines cross at a circle. I can't see the legend."
+    }
+  ],
+  "followups": [
+    {
+      "context": [
+        {
+          "kind": "note",
+          "role": "interpreter",
+          "by": "Dee",
+          "text": "The circle is a shared rest stop. The lines are separate walks and each group needs a different end point."
+        }
+      ]
+    }
+  ]
+}

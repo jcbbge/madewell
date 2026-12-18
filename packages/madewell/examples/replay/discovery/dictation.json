@@ -1,0 +1,24 @@
+{
+  "participation": {
+    "as": "analyst",
+    "people": [
+      {
+        "name": "Lou",
+        "roles": [
+          "author",
+          "expert"
+        ],
+        "scope": "The reading group"
+      }
+    ]
+  },
+  "sources": [
+    {
+      "name": "Walking note",
+      "kind": "notes",
+      "medium": "speech to text",
+      "by": "Lou",
+      "text": "Send a reminder to the whole group next Friday no wait just me on Friday and only if the list is still empty. I can call them myself."
+    }
+  ]
+}
