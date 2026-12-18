@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "phases": [
+    {
+      "id": "explore",
+      "steps": [
+        { "skill": "explore", "from": "built-in" },
+        { "skill": "first-touch", "from": "local" }
+      ]
+    },
+    {
+      "id": "discovery",
+      "steps": [
+        { "skill": "discovery", "from": "built-in" }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "phases": [
+    {
+      "id": "discovery",
+      "steps": [
+        {
+          "skill": "discovery",
+          "from": "built-in"
+        },
+        {
+          "skill": "field-check",
+          "from": "local"
+        }
+      ]
+    }
+  ]
+}
