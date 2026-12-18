@@ -1,0 +1,12 @@
+#!/bin/sh
+# Run the portable checkout from any project without installing a global command.
+set -eu
+root=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd -P)
+if [ ! -d "$root/packages/madewell/node_modules" ]; then
+  printf '%s\n' '{"error":{"code":"missing_dependencies","message":"Install the portable dependencies.","next":"From the checkout run npm ci --prefix packages/madewell."}}' >&2
+  exit 1
+fi
+if [ "${1:-}" = executor ] && [ -z "${EXECUTOR_AUTH_HELPER:-}${EXECUTOR_KEY_FILE:-}" ] && [ -x "${HOME:-}/.local/bin/executor-mcp-auth" ]; then
+  export EXECUTOR_AUTH_HELPER="$HOME/.local/bin/executor-mcp-auth"
+fi
+exec node "$root/packages/madewell/src/cli.ts" "$@"
