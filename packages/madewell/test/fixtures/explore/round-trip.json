@@ -1,0 +1,735 @@
+{
+  "title": "The open gallery · authorized inquiry",
+  "status": "Proposed exchange examples, never submitted. All people and messages are synthetic.",
+  "setup": [
+    "Fresh project. The catalog offers the supplied pilot.md as the sole method for this fixture.",
+    "A trusted operator grants capture of selected visible passages on this branch. Both hosts belong to that same operator and project. At resume the operator explicitly rebinds the grant to B, a fresh host with no earlier chat.",
+    "The other caller uses a different project. The pause and close probes use a valid authenticated project role to test state guards. No actual message was captured during the pause.",
+    "Map generated IDs consistently or seed them in a test adapter. Expected results describe the observable fields. Compare objects by keys, arrays in order. assert… properties are checks by the reviewer, outside the wire payload.",
+    "No extra writes for view calls, failures or retries. All durable writes go to the one selected adapter."
+  ],
+  "steps": [
+    {
+      "case": "T01",
+      "purpose": "Read the fixture profile without creating state",
+      "actor": "host-A",
+      "tool": "mw_explore_view",
+      "input": {
+        "v": 1,
+        "mode": "capabilities"
+      },
+      "expect": {
+        "v": 1,
+        "writeModes": [
+          "selected",
+          "session"
+        ],
+        "views": [
+          "index",
+          "recall"
+        ],
+        "methodHashes": [
+          "f0ef0889c5dae58a7de3964f00d71766fc0aa8c8a85d0398ab7e48ad82602e62"
+        ]
+      }
+    },
+    {
+      "case": "T02",
+      "purpose": "Lifecycle · open",
+      "actor": "host-A",
+      "tool": "mw_explore_control",
+      "input": {
+        "v": 1,
+        "requestId": "op-1",
+        "action": "open",
+        "mode": "session",
+        "guideHash": "f0ef0889c5dae58a7de3964f00d71766fc0aa8c8a85d0398ab7e48ad82602e62"
+      },
+      "expect": {
+        "v": 1,
+        "requestId": "op-1",
+        "inquiryId": "inq_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "revision": 1,
+        "state": "active"
+      }
+    },
+    {
+      "case": "T03",
+      "purpose": "Commit one authorized find",
+      "actor": "host-A",
+      "tool": "mw_explore_append",
+      "input": {
+        "v": 1,
+        "requestId": "trace-1",
+        "inquiryId": "inq_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "expectedRevision": 1,
+        "name": "Room to wander",
+        "source": {
+          "turnRef": "visible-1",
+          "by": "operator",
+          "text": "I want people to wander freely through the gallery."
+        },
+        "label": "intent",
+        "topics": [
+          "arrival"
+        ],
+        "links": [],
+        "progress": "Freedom to wander is the original aim."
+      },
+      "expect": {
+        "v": 1,
+        "requestId": "trace-1",
+        "inquiryId": "inq_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "revision": 2,
+        "traceId": "tr_00000000000000000000000000000001",
+        "artifact": {
+          "id": "art_00000000000000000000000000000001",
+          "revision": 1
+        }
+      }
+    },
+    {
+      "case": "T04",
+      "purpose": "Commit one authorized find",
+      "actor": "host-A",
+      "tool": "mw_explore_append",
+      "input": {
+        "v": 1,
+        "requestId": "trace-2",
+        "inquiryId": "inq_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "expectedRevision": 2,
+        "name": "A possible route",
+        "source": {
+          "turnRef": "visible-2",
+          "by": "guide",
+          "text": "A line on the floor could lead visitors through the rooms."
+        },
+        "label": "idea",
+        "topics": [
+          "arrival"
+        ],
+        "links": [
+          {
+            "rel": "follows",
+            "to": "tr_00000000000000000000000000000001"
+          }
+        ],
+        "progress": "The guide proposes a continuous route."
+      },
+      "expect": {
+        "v": 1,
+        "requestId": "trace-2",
+        "inquiryId": "inq_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "revision": 3,
+        "traceId": "tr_00000000000000000000000000000002",
+        "artifact": {
+          "id": "art_00000000000000000000000000000002",
+          "revision": 1
+        }
+      }
+    },
+    {
+      "case": "T05",
+      "purpose": "Commit one authorized find",
+      "actor": "host-A",
+      "tool": "mw_explore_append",
+      "input": {
+        "v": 1,
+        "requestId": "trace-3",
+        "inquiryId": "inq_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "expectedRevision": 3,
+        "name": "Where guidance ends",
+        "source": {
+          "turnRef": "visible-3",
+          "by": "operator",
+          "text": "I meant a cue at the entrance — leave the route open."
+        },
+        "label": "boundary",
+        "topics": [
+          "arrival"
+        ],
+        "links": [
+          {
+            "rel": "qualifies",
+            "to": "tr_00000000000000000000000000000002"
+          },
+          {
+            "rel": "follows",
+            "to": "tr_00000000000000000000000000000001"
+          }
+        ],
+        "progress": "Guidance applies at the entrance. A prescribed path conflicts with this statement.",
+        "observation": "An invitation at the threshold might be enough."
+      },
+      "expect": {
+        "v": 1,
+        "requestId": "trace-3",
+        "inquiryId": "inq_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "revision": 4,
+        "traceId": "tr_00000000000000000000000000000003",
+        "artifact": {
+          "id": "art_00000000000000000000000000000003",
+          "revision": 1
+        }
+      }
+    },
+    {
+      "case": "T06",
+      "purpose": "Retry an older success after revision advanced. Return its first receipt and leave the head at 4.",
+      "actor": "host-A",
+      "tool": "mw_explore_append",
+      "input": {
+        "v": 1,
+        "requestId": "trace-1",
+        "inquiryId": "inq_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "expectedRevision": 1,
+        "name": "Room to wander",
+        "source": {
+          "turnRef": "visible-1",
+          "by": "operator",
+          "text": "I want people to wander freely through the gallery."
+        },
+        "label": "intent",
+        "topics": [
+          "arrival"
+        ],
+        "links": [],
+        "progress": "Freedom to wander is the original aim."
+      },
+      "expect": {
+        "v": 1,
+        "requestId": "trace-1",
+        "inquiryId": "inq_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "revision": 2,
+        "traceId": "tr_00000000000000000000000000000001",
+        "artifact": {
+          "id": "art_00000000000000000000000000000001",
+          "revision": 1
+        }
+      }
+    },
+    {
+      "case": "T07",
+      "purpose": "A different payload cannot reuse a key.",
+      "actor": "host-A",
+      "tool": "mw_explore_append",
+      "input": {
+        "v": 1,
+        "requestId": "trace-1",
+        "inquiryId": "inq_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "expectedRevision": 1,
+        "name": "Altered",
+        "source": {
+          "turnRef": "visible-1",
+          "by": "operator",
+          "text": "I want people to wander freely through the gallery."
+        },
+        "label": "intent",
+        "topics": [
+          "arrival"
+        ],
+        "links": [],
+        "progress": "Freedom to wander is the original aim."
+      },
+      "expect": {
+        "error": {
+          "code": "request_reused"
+        },
+        "assertRevisionUnchanged": 4
+      }
+    },
+    {
+      "case": "T08",
+      "purpose": "Reject a new write at an old revision.",
+      "actor": "host-A",
+      "tool": "mw_explore_append",
+      "input": {
+        "v": 1,
+        "requestId": "stale-try",
+        "inquiryId": "inq_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "expectedRevision": 3,
+        "name": "A different entrance",
+        "source": {
+          "turnRef": "visible-4",
+          "by": "operator",
+          "text": "A café leaves a book open at the counter."
+        },
+        "label": "analogy",
+        "topics": [
+          "arrival"
+        ],
+        "links": [
+          {
+            "rel": "relates",
+            "to": "tr_00000000000000000000000000000002"
+          }
+        ],
+        "progress": "The open book offers another way to enter."
+      },
+      "expect": {
+        "error": {
+          "code": "stale_revision"
+        },
+        "assertRevisionUnchanged": 4
+      }
+    },
+    {
+      "case": "T09",
+      "purpose": "Commit one authorized find",
+      "actor": "host-A",
+      "tool": "mw_explore_append",
+      "input": {
+        "v": 1,
+        "requestId": "trace-4",
+        "inquiryId": "inq_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "expectedRevision": 4,
+        "name": "A different entrance",
+        "source": {
+          "turnRef": "visible-4",
+          "by": "operator",
+          "text": "A café leaves a book open at the counter."
+        },
+        "label": "analogy",
+        "topics": [
+          "arrival"
+        ],
+        "links": [
+          {
+            "rel": "relates",
+            "to": "tr_00000000000000000000000000000002"
+          }
+        ],
+        "progress": "The open book offers another way to enter."
+      },
+      "expect": {
+        "v": 1,
+        "requestId": "trace-4",
+        "inquiryId": "inq_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "revision": 5,
+        "traceId": "tr_00000000000000000000000000000004",
+        "artifact": {
+          "id": "art_00000000000000000000000000000004",
+          "revision": 1
+        }
+      }
+    },
+    {
+      "case": "T10",
+      "purpose": "Lifecycle · pause",
+      "actor": "host-A",
+      "tool": "mw_explore_control",
+      "input": {
+        "v": 1,
+        "requestId": "op-2",
+        "action": "pause",
+        "inquiryId": "inq_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "expectedRevision": 5
+      },
+      "expect": {
+        "v": 1,
+        "requestId": "op-2",
+        "inquiryId": "inq_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "revision": 6,
+        "state": "paused"
+      }
+    },
+    {
+      "case": "T11",
+      "purpose": "Direct protocol negative test against a paused inquiry. A real host skips capture entirely.",
+      "actor": "host-A",
+      "tool": "mw_explore_append",
+      "input": {
+        "v": 1,
+        "requestId": "pause-try",
+        "inquiryId": "inq_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "expectedRevision": 6,
+        "name": "A different entrance",
+        "source": {
+          "by": "operator",
+          "turnRef": "visible-5",
+          "text": "Synthetic test sentinel"
+        },
+        "label": "analogy",
+        "topics": [
+          "arrival"
+        ],
+        "links": [
+          {
+            "rel": "relates",
+            "to": "tr_00000000000000000000000000000002"
+          }
+        ],
+        "progress": "The open book offers another way to enter."
+      },
+      "expect": {
+        "error": {
+          "code": "invalid_state"
+        },
+        "assertRevisionUnchanged": 6
+      }
+    },
+    {
+      "case": "T12",
+      "purpose": "Lifecycle · resume",
+      "actor": "host-B",
+      "tool": "mw_explore_control",
+      "input": {
+        "v": 1,
+        "requestId": "op-3",
+        "action": "resume",
+        "inquiryId": "inq_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "expectedRevision": 6
+      },
+      "expect": {
+        "v": 1,
+        "requestId": "op-3",
+        "inquiryId": "inq_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "revision": 7,
+        "state": "active"
+      }
+    },
+    {
+      "case": "T13",
+      "purpose": "Host B asks about the earlier route. Return its aim, proposal and governing qualification together plus a related idea.",
+      "actor": "host-B",
+      "tool": "mw_explore_view",
+      "input": {
+        "v": 1,
+        "inquiryId": "inq_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "mode": "recall",
+        "anchor": "tr_00000000000000000000000000000002"
+      },
+      "expect": {
+        "v": 1,
+        "inquiryId": "inq_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "through": 7,
+        "coverage": "selected_passages",
+        "items": [
+          {
+            "traceId": "tr_00000000000000000000000000000001",
+            "atRevision": 2,
+            "artifact": {
+              "id": "art_00000000000000000000000000000001",
+              "revision": 1
+            },
+            "span": [
+              0,
+              51
+            ],
+            "sha256": "6f755c2e550ae190d0aa339e5f930a801764a5443d09771c357e5792f92f10fd",
+            "name": "Room to wander",
+            "source": {
+              "turnRef": "visible-1",
+              "by": "operator",
+              "text": "I want people to wander freely through the gallery."
+            },
+            "label": "intent",
+            "topics": [
+              "arrival"
+            ],
+            "links": [],
+            "progress": "Freedom to wander is the original aim."
+          },
+          {
+            "traceId": "tr_00000000000000000000000000000002",
+            "atRevision": 3,
+            "artifact": {
+              "id": "art_00000000000000000000000000000002",
+              "revision": 1
+            },
+            "span": [
+              0,
+              58
+            ],
+            "sha256": "b7d08e09b21043c3dcfab265f88c6c34774cb3e27e6b06bfabd6776f10c4d1bd",
+            "name": "A possible route",
+            "source": {
+              "turnRef": "visible-2",
+              "by": "guide",
+              "text": "A line on the floor could lead visitors through the rooms."
+            },
+            "label": "idea",
+            "topics": [
+              "arrival"
+            ],
+            "links": [
+              {
+                "rel": "follows",
+                "to": "tr_00000000000000000000000000000001"
+              }
+            ],
+            "progress": "The guide proposes a continuous route."
+          },
+          {
+            "traceId": "tr_00000000000000000000000000000003",
+            "atRevision": 4,
+            "artifact": {
+              "id": "art_00000000000000000000000000000003",
+              "revision": 1
+            },
+            "span": [
+              0,
+              55
+            ],
+            "sha256": "7bce9528201dfce87710afe9cddccc6a390cba190995bb64058532860d76bc2a",
+            "name": "Where guidance ends",
+            "source": {
+              "turnRef": "visible-3",
+              "by": "operator",
+              "text": "I meant a cue at the entrance — leave the route open."
+            },
+            "label": "boundary",
+            "topics": [
+              "arrival"
+            ],
+            "links": [
+              {
+                "rel": "qualifies",
+                "to": "tr_00000000000000000000000000000002"
+              },
+              {
+                "rel": "follows",
+                "to": "tr_00000000000000000000000000000001"
+              }
+            ],
+            "progress": "Guidance applies at the entrance. A prescribed path conflicts with this statement.",
+            "observation": "An invitation at the threshold might be enough."
+          },
+          {
+            "traceId": "tr_00000000000000000000000000000004",
+            "atRevision": 5,
+            "artifact": {
+              "id": "art_00000000000000000000000000000004",
+              "revision": 1
+            },
+            "span": [
+              0,
+              42
+            ],
+            "sha256": "3ee2491cfd8892a35871defdb5a0001a39bb25fec8570431997d372b2850754b",
+            "name": "A different entrance",
+            "source": {
+              "turnRef": "visible-4",
+              "by": "operator",
+              "text": "A café leaves a book open at the counter."
+            },
+            "label": "analogy",
+            "topics": [
+              "arrival"
+            ],
+            "links": [
+              {
+                "rel": "relates",
+                "to": "tr_00000000000000000000000000000002"
+              }
+            ],
+            "progress": "The open book offers another way to enter."
+          }
+        ],
+        "optional": [
+          "tr_00000000000000000000000000000004"
+        ],
+        "gaps": []
+      }
+    },
+    {
+      "case": "T14",
+      "purpose": "Repeat implicit recall with prior optional offers suppressed by the host.",
+      "actor": "host-B",
+      "tool": "mw_explore_view",
+      "input": {
+        "v": 1,
+        "inquiryId": "inq_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "mode": "recall",
+        "anchor": "tr_00000000000000000000000000000002",
+        "excludeOptional": [
+          "tr_00000000000000000000000000000004"
+        ]
+      },
+      "expect": {
+        "v": 1,
+        "inquiryId": "inq_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "through": 7,
+        "coverage": "selected_passages",
+        "items": [
+          {
+            "traceId": "tr_00000000000000000000000000000001",
+            "atRevision": 2,
+            "artifact": {
+              "id": "art_00000000000000000000000000000001",
+              "revision": 1
+            },
+            "span": [
+              0,
+              51
+            ],
+            "sha256": "6f755c2e550ae190d0aa339e5f930a801764a5443d09771c357e5792f92f10fd",
+            "name": "Room to wander",
+            "source": {
+              "turnRef": "visible-1",
+              "by": "operator",
+              "text": "I want people to wander freely through the gallery."
+            },
+            "label": "intent",
+            "topics": [
+              "arrival"
+            ],
+            "links": [],
+            "progress": "Freedom to wander is the original aim."
+          },
+          {
+            "traceId": "tr_00000000000000000000000000000002",
+            "atRevision": 3,
+            "artifact": {
+              "id": "art_00000000000000000000000000000002",
+              "revision": 1
+            },
+            "span": [
+              0,
+              58
+            ],
+            "sha256": "b7d08e09b21043c3dcfab265f88c6c34774cb3e27e6b06bfabd6776f10c4d1bd",
+            "name": "A possible route",
+            "source": {
+              "turnRef": "visible-2",
+              "by": "guide",
+              "text": "A line on the floor could lead visitors through the rooms."
+            },
+            "label": "idea",
+            "topics": [
+              "arrival"
+            ],
+            "links": [
+              {
+                "rel": "follows",
+                "to": "tr_00000000000000000000000000000001"
+              }
+            ],
+            "progress": "The guide proposes a continuous route."
+          },
+          {
+            "traceId": "tr_00000000000000000000000000000003",
+            "atRevision": 4,
+            "artifact": {
+              "id": "art_00000000000000000000000000000003",
+              "revision": 1
+            },
+            "span": [
+              0,
+              55
+            ],
+            "sha256": "7bce9528201dfce87710afe9cddccc6a390cba190995bb64058532860d76bc2a",
+            "name": "Where guidance ends",
+            "source": {
+              "turnRef": "visible-3",
+              "by": "operator",
+              "text": "I meant a cue at the entrance — leave the route open."
+            },
+            "label": "boundary",
+            "topics": [
+              "arrival"
+            ],
+            "links": [
+              {
+                "rel": "qualifies",
+                "to": "tr_00000000000000000000000000000002"
+              },
+              {
+                "rel": "follows",
+                "to": "tr_00000000000000000000000000000001"
+              }
+            ],
+            "progress": "Guidance applies at the entrance. A prescribed path conflicts with this statement.",
+            "observation": "An invitation at the threshold might be enough."
+          }
+        ],
+        "optional": [],
+        "gaps": []
+      }
+    },
+    {
+      "case": "T15",
+      "purpose": "A different project cannot infer existence.",
+      "actor": "other",
+      "tool": "mw_explore_view",
+      "input": {
+        "v": 1,
+        "inquiryId": "inq_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "mode": "recall",
+        "anchor": "tr_00000000000000000000000000000002"
+      },
+      "expect": {
+        "error": {
+          "code": "not_found"
+        },
+        "assertNoDisclosure": true
+      }
+    },
+    {
+      "case": "T16",
+      "purpose": "Lifecycle · close",
+      "actor": "host-B",
+      "tool": "mw_explore_control",
+      "input": {
+        "v": 1,
+        "requestId": "op-4",
+        "action": "close",
+        "inquiryId": "inq_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "expectedRevision": 7
+      },
+      "expect": {
+        "v": 1,
+        "requestId": "op-4",
+        "inquiryId": "inq_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "revision": 8,
+        "state": "closed"
+      }
+    },
+    {
+      "case": "T17",
+      "purpose": "No more finds after close.",
+      "actor": "host-B",
+      "tool": "mw_explore_append",
+      "input": {
+        "v": 1,
+        "requestId": "closed-try",
+        "inquiryId": "inq_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "expectedRevision": 8,
+        "name": "A different entrance",
+        "source": {
+          "turnRef": "visible-4",
+          "by": "operator",
+          "text": "A café leaves a book open at the counter."
+        },
+        "label": "analogy",
+        "topics": [
+          "arrival"
+        ],
+        "links": [
+          {
+            "rel": "relates",
+            "to": "tr_00000000000000000000000000000002"
+          }
+        ],
+        "progress": "The open book offers another way to enter."
+      },
+      "expect": {
+        "error": {
+          "code": "invalid_state"
+        },
+        "assertRevisionUnchanged": 8
+      }
+    }
+  ],
+  "final": {
+    "revision": 8,
+    "state": "closed",
+    "newArtifacts": 4,
+    "newTraces": 4,
+    "successfulUniqueMutations": 8,
+    "newDiscoveries": 0,
+    "newWorkUnits": 0,
+    "newDecisions": 0,
+    "newPlans": 0
+  }
+}

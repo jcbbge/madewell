@@ -1,0 +1,285 @@
+[
+  {
+    "id": "V01",
+    "why": "A cursor-free summary view. No bodies or annotations.",
+    "tool": "mw_explore_view",
+    "input": {
+      "v": 1,
+      "mode": "index",
+      "inquiryId": "inq_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "limit": 2
+    },
+    "validShape": true
+  },
+  {
+    "id": "V02",
+    "why": "An exact topic can replace an explicit anchor.",
+    "tool": "mw_explore_view",
+    "input": {
+      "v": 1,
+      "mode": "recall",
+      "inquiryId": "inq_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "topic": "arrival"
+    },
+    "validShape": true
+  },
+  {
+    "id": "V03",
+    "why": "An agent cannot submit its own permission flag.",
+    "tool": "mw_explore_control",
+    "input": {
+      "v": 1,
+      "requestId": "op-1",
+      "action": "open",
+      "mode": "session",
+      "guideHash": "f0ef0889c5dae58a7de3964f00d71766fc0aa8c8a85d0398ab7e48ad82602e62",
+      "operatorApproved": true
+    },
+    "validShape": false
+  },
+  {
+    "id": "V04",
+    "why": "Lifecycle changes need an expected revision.",
+    "tool": "mw_explore_control",
+    "input": {
+      "v": 1,
+      "requestId": "op-2",
+      "action": "pause",
+      "inquiryId": "inq_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    "validShape": false
+  },
+  {
+    "id": "V05",
+    "why": "Original words cannot be whitespace only.",
+    "tool": "mw_explore_append",
+    "input": {
+      "v": 1,
+      "requestId": "trace-2",
+      "inquiryId": "inq_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "expectedRevision": 2,
+      "name": "A possible route",
+      "source": {
+        "turnRef": "visible-2",
+        "by": "guide",
+        "text": "  "
+      },
+      "label": "idea",
+      "topics": [
+        "arrival"
+      ],
+      "links": [
+        {
+          "rel": "follows",
+          "to": "tr_00000000000000000000000000000001"
+        }
+      ],
+      "progress": "The guide proposes a continuous route."
+    },
+    "validShape": false
+  },
+  {
+    "id": "V06",
+    "why": "One speaker per source.",
+    "tool": "mw_explore_append",
+    "input": {
+      "v": 1,
+      "requestId": "trace-2",
+      "inquiryId": "inq_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "expectedRevision": 2,
+      "name": "A possible route",
+      "source": {
+        "turnRef": "visible-2",
+        "by": "someone",
+        "text": "A line on the floor could lead visitors through the rooms."
+      },
+      "label": "idea",
+      "topics": [
+        "arrival"
+      ],
+      "links": [
+        {
+          "rel": "follows",
+          "to": "tr_00000000000000000000000000000001"
+        }
+      ],
+      "progress": "The guide proposes a continuous route."
+    },
+    "validShape": false
+  },
+  {
+    "id": "V07",
+    "why": "A display name is not an ID.",
+    "tool": "mw_explore_append",
+    "input": {
+      "v": 1,
+      "requestId": "trace-2",
+      "inquiryId": "inq_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "expectedRevision": 2,
+      "name": "A possible route",
+      "source": {
+        "turnRef": "visible-2",
+        "by": "guide",
+        "text": "A line on the floor could lead visitors through the rooms."
+      },
+      "label": "idea",
+      "topics": [
+        "arrival"
+      ],
+      "links": [
+        {
+          "rel": "relates",
+          "to": "Room to wander"
+        }
+      ],
+      "progress": "The guide proposes a continuous route."
+    },
+    "validShape": false
+  },
+  {
+    "id": "V08",
+    "why": "A control value cannot grant work authority.",
+    "tool": "mw_explore_control",
+    "input": {
+      "v": 1,
+      "requestId": "op-2",
+      "action": "promote",
+      "inquiryId": "inq_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "expectedRevision": 5
+    },
+    "validShape": false
+  },
+  {
+    "id": "V09",
+    "why": "Select a single focus.",
+    "tool": "mw_explore_view",
+    "input": {
+      "v": 1,
+      "inquiryId": "inq_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "mode": "recall",
+      "anchor": "tr_00000000000000000000000000000002",
+      "topic": "other"
+    },
+    "validShape": false
+  },
+  {
+    "id": "V10",
+    "why": "Paging policy protects bounded reads.",
+    "tool": "mw_explore_view",
+    "input": {
+      "v": 1,
+      "mode": "index",
+      "inquiryId": "inq_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "limit": 101
+    },
+    "validShape": false
+  },
+  {
+    "id": "V11",
+    "why": "Reject an unsupported version.",
+    "tool": "mw_explore_view",
+    "input": {
+      "v": 2,
+      "mode": "index",
+      "inquiryId": "inq_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "limit": 2
+    },
+    "validShape": false
+  },
+  {
+    "id": "V12",
+    "why": "Raw transcripts cannot be attached to lookup arguments.",
+    "tool": "mw_explore_view",
+    "input": {
+      "v": 1,
+      "inquiryId": "inq_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "mode": "recall",
+      "anchor": "tr_00000000000000000000000000000002",
+      "transcript": "sample"
+    },
+    "validShape": false
+  },
+  {
+    "id": "V13",
+    "why": "An existing artifact can be referenced by revision and byte span. This is a shape check only.",
+    "tool": "mw_explore_append",
+    "input": {
+      "v": 1,
+      "requestId": "existing-source",
+      "inquiryId": "inq_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "expectedRevision": 7,
+      "name": "Room to wander",
+      "source": {
+        "turnRef": "archive-1",
+        "by": "operator",
+        "artifact": {
+          "id": "art_00000000000000000000000000000001",
+          "revision": 1
+        },
+        "span": [
+          0,
+          51
+        ],
+        "sha256": "6f755c2e550ae190d0aa339e5f930a801764a5443d09771c357e5792f92f10fd"
+      },
+      "label": "intent",
+      "topics": [
+        "arrival"
+      ],
+      "links": [],
+      "progress": "Freedom to wander is the original aim."
+    },
+    "validShape": true
+  },
+  {
+    "id": "V14",
+    "why": "A new body and an existing pointer cannot be mixed.",
+    "tool": "mw_explore_append",
+    "input": {
+      "v": 1,
+      "requestId": "trace-2",
+      "inquiryId": "inq_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "expectedRevision": 2,
+      "name": "A possible route",
+      "source": {
+        "turnRef": "archive-1",
+        "by": "operator",
+        "artifact": {
+          "id": "art_00000000000000000000000000000001",
+          "revision": 1
+        },
+        "span": [
+          0,
+          51
+        ],
+        "sha256": "6f755c2e550ae190d0aa339e5f930a801764a5443d09771c357e5792f92f10fd",
+        "text": "something else"
+      },
+      "label": "idea",
+      "topics": [
+        "arrival"
+      ],
+      "links": [
+        {
+          "rel": "follows",
+          "to": "tr_00000000000000000000000000000001"
+        }
+      ],
+      "progress": "The guide proposes a continuous route."
+    },
+    "validShape": false
+  },
+  {
+    "id": "V15",
+    "why": "The grant can cover a single selection.",
+    "tool": "mw_explore_control",
+    "input": {
+      "v": 1,
+      "requestId": "selected-only",
+      "action": "open",
+      "mode": "selected",
+      "guideHash": "f0ef0889c5dae58a7de3964f00d71766fc0aa8c8a85d0398ab7e48ad82602e62"
+    },
+    "validShape": true
+  }
+]
