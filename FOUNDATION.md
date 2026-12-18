@@ -1,16 +1,150 @@
 # Made Well foundation
 
-Made Well is Josh's established, opinionated grammar for the shape of work, independent of the work's domain or execution stack. It helps shape incoming material into to-dos and promote selected to-dos to tasks.
+Made Well is a grammar for shaping and doing work. Its defaults are opinionated. A project can change the methods, order and composition without adopting a particular domain, model, service or terminal.
+
+## Work, decisions and attention
+
+**Governing direction, 15 December 2026.** Start here for current behavior. Follow the [portable edition](packages/madewell/README.md) and [integration boundaries](docs/architecture.md). Older examples, hosts, diagrams and rulings below are reference material wherever they differ. Brainstorm is retired. Explore is the only current name. Delivery and Landing now preserve work, review and observation under separate operator authority.
+
+**What needs my attention now?** Start with the material a person already has. Keep the original once. Record context separately. Show which outcomes deserve attention and let the person choose how much to take on.
+
+### The shape of Made Well
+
+```text
+                 JOSH
+                   │
+           Conversational agent
+                   │
+       ┌───────────┴───────────┐
+       │                       │
+    EXPLORE               DISCOVERY
+    Curiosity             Understanding
+    Possibilities         Investigation
+    Refinement            Reconciliation
+    Direction             Decisions
+       │                       │
+       └───────────┬───────────┘
+                   │
+           Selected work unit
+                   │
+    ───────── PROMOTION ─────────
+                   │
+              RIVET · HIVE
+                   │
+               DELIVERY
+                   │
+              Ideation
+              Planning
+              Implementation
+              Verification
+                   │
+                LANDING
+                   │
+           Verified completion
+```
+
+**Explore and Discovery are two conversations you can enter directly.** Move between them as needed. A meeting can already be Explore. Bring its transcript and your own observations straight into Discovery. The lines meet at a human choice. Discovery is where a proposal first receives a WorkUnit ID. Neither conversation owes the machine work.
+
+**Promotion is a separate act.** Choose a subset of staged revisions from any reading, today or months later. The lower half shows Josh’s intended installation. Selecting work records the choice only. [Opening Delivery](packages/madewell/CONTINUITY.md) requires the exact promoted revision and fresh preparation. Execution and real-world release remain external.
+
+A package release or a synthetic WorkUnit exercise proves only the behavior observed in that test. Delivery requires a promoted WorkUnit. Landing requires an accepted result and separate authorization.
+
+The session agenda sits outside this diagram. Checking a box says what you did during this sitting. It leaves work, decisions and execution authority unchanged.
+
+### What crosses each boundary
+
+An **Explore artifact** is a named contribution. It can contain an unresolved question, several possible directions or a whole conversation. Follow threads as far as useful. Link their origins without making any of them tasks. A transcript can be the entire output of Explore. Hand it straight to Discovery. There is no requirement to simulate a meeting twice.
+
+A **Discovery review** compares the chosen materials to reality. Keep the operator’s supplemental observations and corrections distinct from quotations. Show a draft with evidence and routes before creating work. Each independently useful proposal that the operator confirms becomes a **staged** WorkUnit. An unreviewed finding can wait. Review each one with the person. A simple request may need a very short reading. It still has a source, an outcome and an explicit choice.
+
+An **ADR** records a decision and its reasons. It can govern many units. A WorkUnit keeps its identity when linked to decisions, deferred for months or promoted alongside a unit from another reading. A decision never replaces the unit.
+
+A **session build plan** is the agenda for a sitting. Ten minutes might be enough to write a note. A full day might include research, planning, a conversation, admin and hands-on work. Its phases and checkbox steps describe activities. No discovery, work order or project is required to start one. The agenda has no staged units, ADRs or execution authority. Finishing a session activity can leave every underlying question open.
+
+### Discovery across sources and participants
+
+Discovery follows the question **what does this change about our understanding or the work?** A thought spoken to oneself, this conversation happening now, a scribe’s account, a diagram, a field observation, an Explore find and a historical transcript are all valid starting points. Start directly or combine chosen materials. The current exchange can supply both the material and a correction to its interpretation.
+
+Keep three independent dimensions.
+
+| Dimension | What varies | What remains true |
+| --- | --- | --- |
+| Medium | How each contribution arrives and what was visible | Keep the original, attribution and limits of the representation. |
+| Participation | Reading, collaborating in the exchange or serving as a scribe | Respect the invitation to speak. An observer may hold a question for a later opening. |
+| Method | Selected cartridge, evidence available and depth of investigation | Follow the intended outcome. Preserve corrections, Ground and the operator’s authority. |
+
+An operator may be an author, witness, participant, interpreter, subject expert or decision authority, sometimes several at once. What someone saw, what they infer and what they can authorize are separate claims. Invite the least additional context that changes a consequential reading. A spontaneous correction can arrive at any point. Retain it with the interpretation it changes, revisit the consequences and make the difference visible. A question, a clearer understanding or a well-supported decision to leave work alone can complete a reading.
+
+Judge extraction on the evidence then available, elicitation on the value and timing of the invitation, and integration on whether the interpretation changes correctly when more becomes known. An operator-enriched record is a control for the combined process. Keep those three judgments independent.
+
+### Where judgment belongs
+
+In [Explore](packages/madewell/skills/explore/SKILL.md), you and the Explorer can change the premise. In [Discovery](packages/madewell/skills/discovery/SKILL.md), you are a source and a participant. You know what happened before the meeting, what was on the screen and which commitment matters now. Come straight to Discovery with a transcript when the intent is clear. Capture your corrections with their time and attribution. Keep the original reading visible alongside a correction. One analyst reads across the whole conversation. Independent inspections of the work may run in parallel.
+
+Preserve [Arc V3’s seven lenses, Ground table, operator pass, naming and cross-source reasoning](docs/discovery.md). Keep contract 2’s accounting for every intent, requirement, question and dependency. Produce **one review** from that record.
+
+- **The One Thing** gives the consequential finding in one sentence. It can be that the roadmap already covers the meeting.
+- **The Delta** shows what already exists, what conflicts with a decision, what requires evidence and what would change. Cite the current card, decision, code and observed behavior where relevant. Separate a shipped path from a live observation in the intended role.
+- **Decisions and actions** show the few questions only a person can answer, what each answer unlocks, and the commitments people made, with owners and dates as actually stated. Answer a question once. Carry it forward. Keep method problems in the method’s own inbox.
+
+A confirmed review may have zero proposals. Staging, confirming a finding, promoting a proposal, authorizing execution and accepting the result are separate acts. Neither an analyst nor a viewer can silently perform the next one. The operator can change direction without losing the evidence from the prior revision.
+
+### One WorkUnit over time
+
+Give one independently finishable outcome a stable identity. Keep the same ID when a staged proposal is promoted, assigned, scheduled, blocked, resumed and completed. Keep its earlier identifiers as aliases with their source. Prefer attaching a finding to the unit that already owns the outcome. Similar wording only suggests a match. If work really splits, retain the parent, the reason and the distinct outcomes. A project, agent or session can change without changing the identity of the work.
+
+A **decision** records what was chosen, why, by whom, when, what it governs and what it supersedes. An architecture decision record (ADR) is a durable form of that decision. Link both ways. One decision can govern multiple units. One unit can depend on several decisions. A proposal to decide something can finish with an accepted ADR as its result. Any implementation still owed stays open. Preserve the ruling in force at the time of each accepted revision. A new ruling exposes the affected work for review.
+
+Ask of every unit **what is it, when should it happen, who owes the next move, and is it done?** A title and a source suffice to capture. Preserve priority separately from scheduled time and deadline, including timezone when known. Display unknowns honestly. For unfinished work show the next action and any question, dependency, issue or friction, with who can release it. For finished work show the result and evidence suited to the promise. Checking off a personal call can be an attributed statement. Verified code needs independent proof. Landed and live are separate facts. Parked, dismissed and absorbed proposals retain their disposition and stay out of the ready queue.
+
+| View | Question it answers |
+| --- | --- |
+| My work | Across projects and personal commitments, what should I do next, what needs a decision and what have I delegated? |
+| My session | What did I choose for this sitting, where did I stop and what is the next physical action? |
+| Project | What outcomes are staged, underway, waiting or done across areas such as Culinary and Admin? |
+| Project session | Which activities did we choose for our time on this project? |
+
+Personal and project work views filter durable outcomes. Personal and project session views show bounded agendas. Keep the two questions distinct. A view can present them side by side. A checkbox belongs to the agenda alone. Put it first on both phase and step lines. Complete a phase when all its steps are checked. Closing or reopening the viewer has no side effects.
+
+Protect **one person's attention**. Show the current choice first. Make competing deadlines and decisions blocking other people visible. Separate work waiting on others from work you can do now. Let the operator order the ready work across projects. No priority follows from how often a topic was mentioned or how many agents can take it. Independent agents can proceed concurrently within their authority.
+
+### Where automation belongs
+
+After explicit selection, authorized Delivery may handle technical ideation and planning without asking for product direction again. Carry the source, decisions, scope, exclusions, conditions and unresolved blockers into the same unit. Pause only affected work if reality changes an outcome, authority is missing or a real blocker remains. Never reopen settled intent merely because the worker changed.
+
+For software, pull and rebase on the current target before each spawned workload and again before landing. Establish the current shape of the repository. Inspect the implementation, callers, data, prior decisions and constraints that support the change. Revisit evidence invalidated by movement of the base. A conflict preserves the work and records a blocker. Refresh checks owned by the change against the exact resulting tree. Independent verification, landing and release each leave their own evidence.
+
+For Josh’s Hive installation, the intended unit of state is one durable Rivet actor per WorkUnit. It owns its revisions and resumption point. Pi Durable handles model work with a role-specific prompt, explicit context, Executor tools and an optional personal sandbox used as a computer. The sandbox is a tool. A check, a status change and a schedule need no model. A client such as Rex should be able to reconnect to Hive and resume the same view. Closing a terminal must never lose a task or repeat an effect.
+
+The portable edition uses local SQLite and a standalone MCP adapter. The [shared installation](docs/architecture.md) remains a separate integration. Hive’s generic controller no longer hosts planning. Saved packs, existing installations and earlier receipts keep their meaning until a verified cutover.
+
+### Console and cartridges
+
+The console keeps identity, authorized transitions, evidence, resumption and an inspectable account of what happened. **Every phase and every step is replaceable.** A cartridge is a contribution to that composition, from one method to a nested workflow. A person may add, remove, replace or reorder a phase, do the same inside a phase, or run one component alone. Show the resulting wiring and missing obligations before execution. Removing a method cannot silently satisfy the proof it used to supply. An empty selection does no work.
+
+- A contributor supplies reusable methods, their versions, inputs and outputs. A domain adds vocabulary, evidence sources and acceptance practices. A project chooses the applicable resources and rules. A session can select a subset.
+- A host binds requested capabilities to approved implementations. Extensions can declare needs. Only the host can grant them. Keep credentials and client configuration out of a portable package. Make loading deliberate, show the resolved methods and preserve the exact versions for in-flight work.
+- A person, application or agent can read the same unit. No client, terminal, pane, repository path, provider or domain is required to identify one. A project can supply an integration at its own service boundary without modifying the console.
+
+See [how to contribute a cartridge](packages/madewell/README.md#extend-a-method). The earlier console and cartridge dossier is historical design evidence. Use this Foundation for current intent.
+
+### Evidence before an integration decision
+
+For each future integration decision in this installation, cite the relevant **Executor, Rex and Rivet** documentation together, record the versions inspected and check the deployed behavior separately. Explain which layer has no part where applicable. Record discrepancies and unresolved questions before selecting or changing an integration. The [integration review](docs/architecture.md) records current evidence and alternatives. The product remains portable.
+
+In Josh’s installation all agent access to Made Well tools goes through Executor. Aim for two visible gateway operations, `search` and `execute`. Tool discovery, authorization, approval, recovery and skill content remain distinct responsibilities. Host-specific clients and views are optional. No extension may grant itself a deployment, trigger a prompt by being discovered or reopen a closed phase.
 
 ## Settled foundation: operationalize the established grammar
 
-**Governing operator correction, 2026-11-26. Made Well works.** Josh has used and refined this process for two years, manually carrying skills, context and outputs across terminals, tabs, applications, browsers and IDEs. The problem is the copying, pasting and manual driving: the chain cannot scale beyond him that way. The work is to operationalize that established chain, not invent, simplify away, demonstrate, hypothesize about or revalidate whether its grammar works. This ruling governs conflicting interpretations of the material below.
+**Governing operator correction, 2026-11-26. Made Well works.** Josh has used and refined this process for two years, manually carrying skills, context and outputs across terminals, tabs, applications, browsers and IDEs. The problem is the copying, pasting and manual driving: the chain cannot scale beyond him that way. The work is to operationalize that established chain, not invent, simplify away, demonstrate, hypothesize about or revalidate whether its grammar works. Apply this ruling together with [the current participation and promotion boundary](#work-decisions-and-attention).
+
+**Explore follows curiosity. Discovery follows intent.** A reference, observation or rough idea can start a conversation. A direct answer, open question or insight can finish it. Carry named artifacts into Discovery at the person’s direction. One thread can proceed while another stays open.
 
 **Preserve the settled atomic defaults:**
 
 ```text
 work()
-  brainstorm() -> discovery() -> delivery() -> landing()
+  explore() -> discovery() -> delivery() -> landing()
 
 delivery()
   ideation() -> planning() -> implementation() -> verification()
@@ -18,7 +152,7 @@ delivery()
 
 These are Josh's opinionated irreducible components of work across domains, not provisional software-specific stages. Reducing them further loses the structure he deliberately refined; adding unnecessary machinery makes it unwieldy. Do not replace them with a newly invented kernel such as only “work item” and “cartridge.”
 
-**Defaults are not compulsory cardinality.** Every piece is a component. Components can be added, replaced, extended or used independently at any layer. Ten or a hundred additional steps are possible; brainstorm alone is also a valid selected composition. Selecting one component does not invalidate the complete default grammar or invite an agent to redesign it.
+**Defaults are not compulsory cardinality.** Every piece is a component. Components can be added, replaced, extended or used independently at any layer. Ten or a hundred additional steps are possible; explore alone is also a valid selected composition. Selecting one component does not invalidate the complete default grammar or invite an agent to redesign it.
 
 **Cartridges are plugins, recursively.** The methods inside discovery, ideation, planning, implementation, verification and the other components are composable cartridge units. A component can itself contain replaceable components. Anyone must be able to bring, install, replace and share their own cartridges, as people share skills; the product must support that plugin ecosystem rather than lock users to built-in methods. Preserve the enclosing structure while making its constituent methods interchangeable.
 
@@ -28,7 +162,7 @@ These are Josh's opinionated irreducible components of work across domains, not 
 
 **Verify the implementation against this settled contract; do not put the contract back on trial.** Do not propose another pilot, demo or cross-domain experiment to establish whether Made Well works. Engineering verification concerns faithful plumbing, not renewed approval of the grammar.
 
-The operator's opinionated default delivery composition is ideation, planning, implementation and verification; the default general discovery composition is Declare(), lookFirst(), classify(), Lenses(), oneThing(), route(), confirm(). These names, sequences and workflows are configurable defaults, not compulsory engine slots. A chosen composition must satisfy its actual work contract; arbitrary names, valid JSON and process exit codes cannot establish that it did. Optional automation is explicit. Default captured work is open external work owned by the operator; selecting a candidate with no delivery pack creates external work.
+The default Delivery composition is ideation, planning, implementation and verification. Use [interactive V3](packages/madewell/skills/discovery/SKILL.md) for new Discovery conversations. The existing portable contract names its seven contributions Declare(), lookFirst(), classify(), Lenses(), oneThing(), route() and confirm(). These names, sequences and workflows are configurable defaults, not compulsory engine slots. A chosen composition must satisfy its actual work contract; arbitrary names, valid JSON and process exit codes cannot establish that it did. Optional automation is explicit. Default captured work is open external work owned by the operator; selecting a candidate with no delivery pack creates external work.
 
 ## Bedrock: composition, spanning processes and effort dials
 
@@ -49,19 +183,21 @@ Ground and Rumen are spanning processes within that composition, not extra seria
 
 **Effort levels are dials, not a mandatory preset ladder.** The second diagram shows coarse discovery/delivery compositions, more detailed internal work, and an extended composition with additional processes and functions. Its three illustrations do not prescribe exactly three supported settings, particular names such as quick/standard/deep, a fixed number of discovery functions, or a fixed number of agents. Effort may change investigation, elaboration, internal composition and the work performed within a function. More effort is not merely more tokens or automatically more stages; less effort is not permission to claim unperformed work as complete. Named presets may be useful operator choices, but they must not become universal engine structure.
 
-**Shape the incoming material as far as the next useful transformation needs.** Brainstorming may precede discovery; discovery may receive only a rough wish; ideation may do substantial gap-filling. The amount of preparation varies with the material, available assistance and the person's actual knowledge. Inspect what can be recovered, use sourced abilities/preferences where relevant, offer explanation or provisional choices, and ask consequential questions when their answers matter. Do not demand a finished specification at the entrance or substitute a universal tech-stack questionnaire for understanding. Unsettled material travels forward honestly; a task, session or commit may contribute one useful brick rather than finish the wall.
+**Shape the incoming material as far as the next useful transformation needs.** Exploration may precede discovery, and discovery may receive only a rough wish; ideation may do substantial gap-filling. The amount of preparation varies with the material, available assistance and the person's actual knowledge. Inspect what can be recovered, use sourced abilities/preferences where relevant, offer explanation or provisional choices, and ask consequential questions when their answers matter. Do not demand a finished specification at the entrance or substitute a universal tech-stack questionnaire for understanding. Unsettled material travels forward honestly; a task, session or commit may contribute one useful brick rather than finish the wall.
 
 **Configuration and evidence preserve the distinction.** Record the chosen composition, effective effort, actual transformations and successor inputs. Adapt at explicit saved boundaries without silently rewriting pinned calls or historical results. Configurable composition does not waive applicable scope, authority, privacy, acceptance or recovery requirements. Empty or partial work must remain visibly empty or partial. These are governing design requirements; this clarification does not claim that an existing installation already implements them.
 
-## Product direction: free Light and paid deeper effort
+## Earlier packaging ideas
 
-**Operator-approved Brainstorm seed and commercial direction.** The [brainstorm package](brainstorm/README.md) supplies the chosen base toolbox and supporting material for the new MCP experience. Use it to implement the Brainstorm jump pack; do not keep asking where its seed content is. It does not supply the still-unresolved landing method.
+These proposals are deferred. They do not set model reasoning, authorize calls or describe the open-source defaults.
 
-**Light processes ship as the free defaults; Focused and Deep are intended paid options.** Brainstorm supplies the first concrete set of these work recipes. Additional shipped base processes need their own authored Light/deeper behavior; these labels do not become compulsory engine stages or fabricated variants for arbitrary third-party cartridges. Effort changes the work performed, not merely response length, provider reasoning, or claims of quality.
+**Explore and its methods.** Use [Explore](packages/madewell/skills/explore/SKILL.md). Historical toolbox pins exist for reproduction only. The new package exposes no aliases.
+
+**Light processes ship as the free defaults; Focused and Deep are intended paid options.** The conversation toolbox supplies the first concrete set of these work recipes. Additional shipped base processes need their own authored Light/deeper behavior; these labels do not become compulsory engine stages or fabricated variants for arbitrary third-party cartridges. Effort changes the work performed, not merely response length, provider reasoning, or claims of quality.
 
 **Commercial access is separate from method and authority.** Public ordinary skills remain portable. A managed service must enforce its paid operation boundary using trusted authorization; prompt text, a model's claim, or a hidden UI control is not a paywall. Paid access never grants broader work/data access or permission to execute. Do not silently upgrade, charge, downgrade, or claim unperformed work.
 
-The [effort/access notes](brainstorm/EFFORT-AND-ACCESS.md) distinguish this settled direction from proposed plan packaging and unknown prices, payment provider, metering, hosting, and in-flight policy. This records product intent, not billing implementation, a publication license, deployment authority, or evidence of behavioral improvement.
+Keep commercial access and method selection separate. This release introduces no tier system.
 
 ## Durable work and execution contracts
 
@@ -69,9 +205,9 @@ The [effort/access notes](brainstorm/EFFORT-AND-ACCESS.md) distinguish this sett
 
 The durable item is the object; agents are disposable. Commit every transition, event and receipt atomically before the next call. Redrive saved state for recovery. Compare the exact revision under the Store write lock; never erase a concurrent blocker or answer. Preserve pending returns until blockers are resolved. Only the named blocker is released; checkpoints, NQ, dependencies and uncertain execution remain separate.
 
-The operator's agent stays outside the glass: read and narrate through the public surfaces, never promote, answer, retry or move work by observation alone. Explicit operator submissions use the guarded CLI/API. Profiles have no personal names. Every handoff is NQ: confirm understanding, answer once, preserve aliases and reference durable answers. Three answered turns with unresolved questions indicate a specification defect at every autonomy level. Private tracks retain private answers, outputs and facts.
+For execution the operator’s agent observes through public surfaces. It never promotes, answers, retries or moves work by observation alone. During Explore and Discovery it can collaborate on the reading. Explicit operator submissions use the guarded CLI/API. Profiles have no personal names. Every handoff is NQ: confirm understanding, answer once, preserve aliases and reference durable answers. Three answered turns with unresolved questions indicate a specification defect at every autonomy level. Private tracks retain private answers, outputs and facts.
 
-Every choice resolves context, then actual application purpose, then all three matrices. Judge DX leverage/friction, UX delight/cognitive load and AX capability/ambiguity; record pass, cell 1–9, gets, costs and why. Three hits build with conviction; two proceed; fewer reshape or stop. The optional decision cartridge is advisory. Makers execute the settled brief; they do not redesign it or award themselves acceptance. Independent verification belongs to its configured evidence owner.
+Existing execution packs resolve context, then actual application purpose, then all three matrices. Interactive V3 records gains, costs and rationale without cell numbers. Judge DX leverage/friction, UX delight/cognitive load and AX capability/ambiguity; record pass, cell 1–9, gets, costs and why. Three hits build with conviction; two proceed; fewer reshape or stop. The optional decision cartridge is advisory. Makers execute the settled brief; they do not redesign it or award themselves acceptance. Independent verification belongs to its configured evidence owner.
 
 Ground actual material, account for Rumen, and prepare every configured successor on the same item. Fingerprints establish identity, not understanding. Fences are declared node check commands executed by the engine. Receipt hashes must match active producer outputs; superseded preparation is prepared again. Keep blocked partials and historical attempts.
 
@@ -267,6 +403,8 @@ The software-specific stages, six profiles, worktrees, checks, merge and deploym
 
 ## Rulings of 2026-10-21
 
+**Historical record.** Automatic Discovery, automatic promotion and implied deployment authority below have been superseded. Use [the current boundaries](#work-decisions-and-attention).
+
 1. **Made Well is two vending machines.** Each takes an input and produces an output every time. Discovery turns raw context into candidate work items; delivery turns one promoted work item into that item delivered. See "Discovery and delivery".
 2. **The four stages need at least six agents,** because each profile has its own capabilities, reasoning and prompt.
 3. **Every agent-to-agent interaction enters the NQ protocol.** Non-negotiable.
@@ -343,7 +481,9 @@ Wasted tokens, time, money, effort, resources and human attention are symptoms o
 
 Prefer appropriately scoped context, bounded exchanges, reused valid evidence, deterministic enforcement, and recovery that avoids duplicated work. Measure resource expenditure against useful, independently accepted progress and preserved correctness. Do not assume that fewer calls are necessarily better, or that more structure earns unlimited calls. Each optimization must demonstrate its benefit.
 
-## Discovery and delivery: two vending machines
+## Historical model of Discovery and Delivery
+
+The December 15 ruling above supersedes hands-off Discovery. Historical configurations remain evidence of their own runs.
 
 *Ruling of 2026-10-21. It supersedes the earlier rule that discovery fed delivery first in, first out, with nobody approving it and no go-ahead.*
 
@@ -501,6 +641,8 @@ The exchange itself:
 
 ## Levels of autonomy
 
+**Historical reference.** A choice in a review cannot launch an agent, deployment or release in the current edition.
+
 *Operator ruling, 2026-10-24 (ruling 17).* The operator's involvement is theirs to choose, from every step to none. The level is set per project (`mw init --autonomy`) and can be set for one discovery or item when it starts; candidates inherit their discovery's level.
 
 | Level | Stops | Questions that would go to the operator |
@@ -578,6 +720,8 @@ Acceptance and invocation provenance are separate conclusions. A matching receip
 Made Well serves this agent by making the record complete and self-explaining: every state durable, every failure with its facts and `next` commands, every view derived from the store. A gap the agent cannot see through the glass is a defect in Made Well's read surface, not a reason for the agent to go inside.
 
 ## Architecture as built
+
+**Archived implementation.** The current application and the host boundary are described in [the architecture guide](docs/architecture.md).
 
 *Recorded 2026-10-22. This describes the implementation. Where it differs from the law above, the law governs and the difference is a named gap.*
 
