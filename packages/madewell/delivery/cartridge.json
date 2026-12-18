@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "phases": [
+    {
+      "id": "delivery",
+      "steps": [
+        { "skill": "ideation", "from": "local" },
+        { "skill": "planning", "from": "local" },
+        { "skill": "implementation", "from": "local" },
+        { "skill": "verification", "from": "local" }
+      ]
+    }
+  ]
+}
