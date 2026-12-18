@@ -1,0 +1,30 @@
+[Unit]
+Description=Made Well MCP and Rivet actors for Executor
+After=network-online.target
+Wants=madewell-mcp-relay.service
+StartLimitIntervalSec=90
+StartLimitBurst=3
+
+[Service]
+Type=simple
+WorkingDirectory=%h/.local/share/madewell-mcp/current
+Environment=NODE_ENV=production
+Environment=RIVET_NAMESPACE=default
+Environment=RIVET_POOL=madewell-dev
+Environment=MW_REGISTRY_PORT=6481
+RuntimeDirectory=madewell-mcp
+RuntimeDirectoryMode=0700
+Environment=MW_MCP_HOST=madewell-mcp
+Environment=MW_MCP_SOCKET=%t/madewell-mcp/mcp.sock
+Environment=MW_MCP_PORT=7481
+Environment=MW_RIVET_SECRET_FILE=%h/.config/madewell-mcp/actors.key
+Environment=MW_MCP_TOKEN_FILE=%h/.config/madewell-mcp/gateway.key
+ExecStart=%h/.local/bin/node --env-file=%h/.config/rivet/node.env dist/cli.js serve --rivet madewell
+Restart=on-failure
+RestartSec=5s
+TimeoutStopSec=45s
+NoNewPrivileges=yes
+UMask=0077
+
+[Install]
+WantedBy=default.target

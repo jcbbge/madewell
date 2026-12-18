@@ -1,0 +1,7 @@
+#!/bin/sh
+# Trusted Hive CLI. Never provide this environment to an agent.
+set -eu
+export RIVET_NAMESPACE=default RIVET_POOL=madewell-dev
+export MW_RIVET_SECRET_FILE="$HOME/.config/madewell-mcp/actors.key"
+exec "$HOME/.local/bin/node" --env-file="$HOME/.config/rivet/node.env" \
+  "$HOME/.local/share/madewell-mcp/current/dist/cli.js" --rivet madewell "$@"

@@ -1,0 +1,25 @@
+{
+  "transport": "remote",
+  "name": "Made Well",
+  "slug": "madewell",
+  "description": "Explore, review Discovery and manage a session in Made Well. Human rulings and promotion stay in the trusted CLI.",
+  "endpoint": "http://madewell-mcp:7481/mcp",
+  "remoteTransport": "streamable-http",
+  "versionNegotiation": "auto",
+  "authenticationTemplate": [
+    {
+      "slug": "gateway",
+      "type": "apiKey",
+      "label": "Made Well gateway",
+      "headers": {
+        "Authorization": [
+          "Bearer ",
+          {
+            "type": "variable",
+            "name": "token"
+          }
+        ]
+      }
+    }
+  ]
+}
