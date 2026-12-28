@@ -1,0 +1,280 @@
+{
+  "version": 1,
+  "status": "blueprint",
+  "automaticProjectWrites": [],
+  "sources": {
+    "claudeCode": "https://code.claude.com/docs/en/hooks",
+    "codex": "https://learn.chatgpt.com/docs/hooks",
+    "codexRegistry": "https://github.com/openai/codex/blob/rust-v0.179.0/codex-rs/hooks/src/lib.rs",
+    "codexSchemas": "https://github.com/openai/codex/tree/rust-v0.179.0/codex-rs/hooks/schema/generated"
+  },
+  "shared": {
+    "SessionStart": {
+      "matcher": "source",
+      "fields": [
+        "source"
+      ],
+      "role": "read",
+      "common": "Load context for startup, resume, clear, compact or fork.",
+      "difference": "Claude skips MCP at launch. Codex may start before MCP connects. A fork needs fresh consent.",
+      "phases": {
+        "explore": "Show the last confirmed exchange and recording state.",
+        "discovery": "Read the selected sources, draft and open questions.",
+        "delivery": "Load the promoted revision, preparation and active step.",
+        "landing": "Read acceptance, target, recovery and last observation."
+      },
+      "deliverySteps": {
+        "ideation": "Read the intended outcome and exclusions.",
+        "planning": "Load decisions, dependencies and selected method.",
+        "implementation": "Check the fixed brief and current conditions.",
+        "verification": "Load the candidate digest, criteria and reviewer assignment."
+      }
+    },
+    "UserPromptSubmit": {
+      "matcher": null,
+      "fields": [
+        "prompt"
+      ],
+      "role": "operator-candidate",
+      "common": "Read prompt text, inject context or block submission.",
+      "difference": "Claude includes automated turns and can include attachments. Codex supplies turn_id and prompt text. Neither proves who typed it.",
+      "phases": {
+        "explore": "Match an invited human contribution or recording control.",
+        "discovery": "Separate new source, clarification and correction.",
+        "delivery": "Flag changed intent for review against the brief.",
+        "landing": "Surface a proposed destination or recovery change for review."
+      },
+      "deliverySteps": {
+        "ideation": "Distinguish constraints from possible directions.",
+        "planning": "Identify changed assumptions and dependencies.",
+        "implementation": "Flag scope drift before affected edits.",
+        "verification": "Keep changed criteria separate from the pending verdict."
+      }
+    },
+    "PreToolUse": {
+      "matcher": "tool_name",
+      "fields": [
+        "tool_name",
+        "tool_input",
+        "tool_use_id"
+      ],
+      "role": "guard",
+      "common": "Inspect supported calls, deny them or rewrite supported inputs.",
+      "difference": "Codex requires allow for updatedInput and lacks ask and defer. Edit and Write can match apply_patch with a different input shape.",
+      "phases": {
+        "explore": "Check read scope and protect private material.",
+        "discovery": "Check the selected evidence and access scope.",
+        "delivery": "Check the assignment, phase, allowed writes and current basis.",
+        "landing": "Check destination and authorization before any external effect."
+      },
+      "deliverySteps": {
+        "ideation": "Limit research to allowed sources.",
+        "planning": "Check dependency and target reads.",
+        "implementation": "Compare requested writes to the fixed brief.",
+        "verification": "Restrict checks to the candidate and owned acceptance scope."
+      }
+    },
+    "PermissionRequest": {
+      "matcher": "tool_name",
+      "fields": [
+        "tool_name",
+        "tool_input"
+      ],
+      "role": "approval",
+      "common": "Allow or deny a pending host approval. Leave undecided requests to the host.",
+      "difference": "Claude also supports input and permission updates. Codex rejects those fields. Calls needing no approval can skip this hook.",
+      "phases": {
+        "explore": "Keep tool access separate from recording consent.",
+        "discovery": "Surface restricted-source access to its owner.",
+        "delivery": "Keep host approval separate from work authority.",
+        "landing": "Require separate release authority even if a tool is allowed."
+      },
+      "deliverySteps": {
+        "ideation": "Identify a restricted reference.",
+        "planning": "Identify a resource requiring permission.",
+        "implementation": "Preserve the host decision for a gated write.",
+        "verification": "Keep verifier privileges independent of the maker."
+      }
+    },
+    "PostToolUse": {
+      "matcher": "tool_name",
+      "fields": [
+        "tool_name",
+        "tool_input",
+        "tool_use_id",
+        "tool_response"
+      ],
+      "role": "evidence",
+      "common": "Inspect output and give feedback after execution. Effects may already exist.",
+      "difference": "Codex includes nonzero Bash exits. Claude separates PostToolUseFailure with exceptions for managed hooks. Inspect actual outcomes.",
+      "phases": {
+        "explore": "Offer a reference for a named artifact.",
+        "discovery": "Compare observed evidence to the claim and source.",
+        "delivery": "Associate evidence with the exact step and result.",
+        "landing": "Distinguish an action receipt from destination evidence."
+      },
+      "deliverySteps": {
+        "ideation": "Link research supporting each option.",
+        "planning": "Check assumptions against observed dependencies.",
+        "implementation": "Identify changed outputs and affected checks.",
+        "verification": "Match check results to the candidate and conditions."
+      }
+    },
+    "SubagentStart": {
+      "matcher": "agent_type",
+      "fields": [
+        "agent_id",
+        "agent_type"
+      ],
+      "role": "read",
+      "common": "Supply scoped context to a child.",
+      "difference": "Agent types are host-specific. Claude can also fire on resume and teammate messages. Codex cannot veto startup with continue:false.",
+      "phases": {
+        "explore": "Give a bounded question and approved references.",
+        "discovery": "Scope an inspection to specific evidence.",
+        "delivery": "Pass the active assignment and evidence limits.",
+        "landing": "Scope independent destination inspection to the target."
+      },
+      "deliverySteps": {
+        "ideation": "Assign one option to investigate.",
+        "planning": "Assign a dependency to inspect.",
+        "implementation": "Bind the maker to the fixed brief.",
+        "verification": "Bind a separate reviewer to the exact result."
+      }
+    },
+    "SubagentStop": {
+      "matcher": "agent_type",
+      "fields": [
+        "agent_id",
+        "agent_type",
+        "stop_hook_active",
+        "last_assistant_message"
+      ],
+      "role": "evidence",
+      "common": "Read a child response when available or request continuation with a reason.",
+      "difference": "Codex child transcript path and answer may be null. Agent identity alone cannot establish independent review.",
+      "phases": {
+        "explore": "Treat findings as attributed leads.",
+        "discovery": "Return observations to the analyst for reconciliation.",
+        "delivery": "Compare the return to its assigned step.",
+        "landing": "Treat an inspection report as evidence awaiting validation."
+      },
+      "deliverySteps": {
+        "ideation": "Compare findings with competing options.",
+        "planning": "Expose unresolved risks and dependencies.",
+        "implementation": "Check the returned candidate against the brief.",
+        "verification": "Require matching evidence before a review submission."
+      }
+    },
+    "Stop": {
+      "matcher": null,
+      "fields": [
+        "stop_hook_active",
+        "last_assistant_message"
+      ],
+      "role": "guide-candidate",
+      "common": "Read the latest answer when available. A block with a reason requests continuation.",
+      "difference": "Codex may create a continuation prompt. Claude can supply additional context. Guard against loops and partial or invisible answers.",
+      "phases": {
+        "explore": "Match the completed visible answer to its human input.",
+        "discovery": "Present the draft, delta and unresolved decisions.",
+        "delivery": "Show the evidence, blocker or next required decision.",
+        "landing": "Show the last observation and who can complete the unit."
+      },
+      "deliverySteps": {
+        "ideation": "Present options, costs and recommendation.",
+        "planning": "Present the plan for a separate brief decision.",
+        "implementation": "Summarize the candidate and remaining checks.",
+        "verification": "Present pass or repair evidence for review."
+      }
+    },
+    "Interrupt": {
+      "matcher": null,
+      "fields": [
+        "hook_event_name"
+      ],
+      "role": "suspend",
+      "common": "Observe interruption of the main turn. Discard partial text.",
+      "difference": "Claude exposes source filters. Codex ignores matchers and uses a one to three second timeout.",
+      "phases": {
+        "explore": "Clear the pending reply and retain the confirmed position.",
+        "discovery": "Hold the draft at its last confirmed revision.",
+        "delivery": "Reconcile pending writes before resuming.",
+        "landing": "Inspect the destination before considering a retry."
+      },
+      "deliverySteps": {
+        "ideation": "Keep only confirmed research.",
+        "planning": "Keep unresolved choices open.",
+        "implementation": "Inspect partial effects before further edits.",
+        "verification": "Leave interrupted checks unverified."
+      }
+    },
+    "PreCompact": {
+      "matcher": "trigger",
+      "fields": [
+        "trigger"
+      ],
+      "role": "checkpoint",
+      "common": "Observe manual or automatic compaction. Each host can prevent it.",
+      "difference": "Claude accepts exit 2 or decision:block and can take summary instructions. Codex uses continue:false and ignores plain output.",
+      "phases": {
+        "explore": "Keep the exchange reference and last receipt.",
+        "discovery": "Keep the reading revision and evidence references.",
+        "delivery": "Keep the active step, basis and outstanding blockers.",
+        "landing": "Keep authorization, recovery and observation references."
+      },
+      "deliverySteps": {
+        "ideation": "Keep references for the options examined.",
+        "planning": "Keep the proposed scope and dependencies.",
+        "implementation": "Keep the brief and candidate references.",
+        "verification": "Keep the result digest and unfinished checks."
+      }
+    },
+    "PostCompact": {
+      "matcher": "trigger",
+      "fields": [
+        "trigger"
+      ],
+      "role": "read",
+      "common": "Observe completed compaction and check durable references.",
+      "difference": "Claude supplies compact_summary and ignores continue. Codex provides no summary here and can stop with continue:false.",
+      "phases": {
+        "explore": "Read the pinned exchange only within the invitation.",
+        "discovery": "Recheck rulings and later corrections.",
+        "delivery": "Recheck revision and conditions before continuing.",
+        "landing": "Recheck the target and any uncertain effects."
+      },
+      "deliverySteps": {
+        "ideation": "Reopen selected evidence.",
+        "planning": "Check for superseding decisions.",
+        "implementation": "Revalidate the basis before writing.",
+        "verification": "Invalidate conclusions for a changed result."
+      }
+    },
+    "SessionEnd": {
+      "matcher": "reason",
+      "fields": [
+        "reason"
+      ],
+      "role": "revoke",
+      "common": "Release local resources if notified. Use a synchronous command for portability.",
+      "difference": "Claude reports several reasons. Codex reports other and may defer the event until an unopened thread has been idle for 30 minutes.",
+      "phases": {
+        "explore": "End the local invitation and retain the last receipt.",
+        "discovery": "Leave unconfirmed proposals unstaged.",
+        "delivery": "Leave the unit at its last confirmed transition.",
+        "landing": "Leave any unverified outcome open for inspection."
+      },
+      "deliverySteps": {
+        "ideation": "Leave unchosen options open.",
+        "planning": "Keep the last submitted plan.",
+        "implementation": "Retain the last confirmed candidate reference.",
+        "verification": "Leave outstanding review or acceptance open."
+      }
+    }
+  },
+  "codexOnly": {
+    "PreModelRequest": "Observe each request attempt, including retries.",
+    "PostModelRequest": "Observe status and available error and token usage per attempt."
+  }
+}
